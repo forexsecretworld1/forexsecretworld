@@ -17,7 +17,6 @@
 </head>
 <body>
 <div class="toast" id="toast"></div>
-
 <div class="header">
   <div class="container">
     <div class="navbar">
@@ -33,7 +32,6 @@
       </nav>
       <img src="menue.png" class="menue-icon" onclick="menutoggle()">
     </div>
-
     <div class="row">
       <div class="col-2 dashboard">
         <h1>Client Dashboard</h1>
@@ -41,77 +39,48 @@
           <h2>Main Balance: <span id="mainBalance">$0.00</span></h2>
           <p>Name: <span id="userName">Loading...</span></p>
         </div>
-
         <div class="table-container">
           <table class="account-table" border="1" cellspacing="0" cellpadding="8">
-            <thead>
-              <tr>
-                <th>Account</th><th>Balance</th><th>Phases</th>
-                <th>Password</th><th>Software fee status</th>
-              </tr>
-            </thead>
+            <thead><tr>
+              <th>Account</th><th>Balance</th><th>Phases</th>
+              <th>Password</th><th>Software fee status</th>
+            </tr></thead>
             <tbody id="tradingAccountBody">
               <tr><td colspan="5">Loading trading account...</td></tr>
             </tbody>
           </table>
         </div>
-
         <div class="action-buttons">
           <button class="btn-action deposit" id="requestFundsBtn">Request funds</button>
           <button class="btn-action withdraw" onclick="window.location.href='withdraw.html'">Withdraw funds</button>
         </div>
-
         <div class="table-container">
           <table class="account-table" border="1" cellspacing="0" cellpadding="8">
-            <thead>
-              <tr><th>Platforms</th><th>Supported</th><th>Software Fee</th><th>Android version</th></tr>
-            </thead>
+            <thead><tr><th>Platforms</th><th>Supported</th><th>Software Fee</th><th>Android version</th></tr></thead>
             <tbody>
-              <tr><td>MT4</td><td>❌</td><td>Free</td>
-                <td><button class="btn2-action download grey">Download</button></td></tr>
-              <tr><td>MT5</td><td>❌</td><td>Free</td>
-                <td><button class="btn2-action download grey">Download</button></td></tr>
+              <tr><td>MT4</td><td>❌</td><td>Free</td><td><button class="btn2-action download grey">Download</button></td></tr>
+              <tr><td>MT5</td><td>❌</td><td>Free</td><td><button class="btn2-action download grey">Download</button></td></tr>
               <tr><td>FluxiTrade</td><td>✅</td>
                 <td><button class="btn2-action pay" id="payFeeBtn" onclick="window.location.href='pay.html'">Pay</button></td>
                 <td><button class="btn2-action download green" onclick="downloadApp()">Download</button></td></tr>
-              <tr><td>cTrader</td><td>❌</td><td>Free</td>
-                <td><button class="btn2-action download grey">Download</button></td></tr>
-              <tr><td>TradingView</td><td>❌</td><td>Free</td>
-                <td><button class="btn2-action download grey">Download</button></td></tr>
+              <tr><td>cTrader</td><td>❌</td><td>Free</td><td><button class="btn2-action download grey">Download</button></td></tr>
+              <tr><td>TradingView</td><td>❌</td><td>Free</td><td><button class="btn2-action download grey">Download</button></td></tr>
             </tbody>
           </table>
         </div>
-
         <div class="terms-section" style="margin-top:20px;">
           <p><strong>Terms and Conditions</strong></p>
-          <p>
-            Participants in this proprietary trading program agree to the following terms and conditions:
-            Traders who successfully reach the final phase and achieve the minimum required profit target
-            from the market are entitled to a 50/50 profit share arrangement with the firm. The maximum
-            leverage available is 1:1000; however, leverage may be reduced during major news events to
-            encourage proper risk management, while still allowing greater profit opportunities. Each
-            funding contract is valid for a period of 30 days and has a minimum funding of $500. Traders
-            can be granted more than $500 depending on a trader's performance, only trading within London
-            and New York sessions is permitted only on this time interval (09:00 AM to 00:00 AM, Time zone: GMT+3),
-            all opened positions beyond this time interval will be closed automatically. If a trader fails
-            to meet the minimum profit target required in any phase, the funding contract will be
-            terminated immediately. These conditions are designed to ensure fairness, encourage responsible
-            trading practices, maintain the integrity of the program, and long-term success.
-          </p>
+          <p>Participants in this proprietary trading program agree to the following terms and conditions: Traders who successfully reach the final phase and achieve the minimum required profit target from the market are entitled to a 50/50 profit share arrangement with the firm. The maximum leverage available is 1:1000; however, leverage may be reduced during major news events to encourage proper risk management, while still allowing greater profit opportunities. Each funding contract is valid for a period of 30 days and has a minimum funding of $500. Traders can be granted more than $500 depending on a trader's performance, only trading within London and New York sessions is permitted only on this time interval (09:00 AM to 00:00 AM, Time zone: GMT+3), all opened positions beyond this time interval will be closed automatically. If a trader fails to meet the minimum profit target required in any phase, the funding contract will be terminated immediately. These conditions are designed to ensure fairness, encourage responsible trading practices, maintain the integrity of the program, and long-term success.</p>
         </div>
-
       </div>
     </div>
   </div>
 </div>
-
 <div class="footer">
   <div class="container">
     <div class="row">
       <div class="footer-col-1"><img src="logo2.png"></div>
-      <div class="footer-col-2">
-        <p>Our purpose is to make sure that some traders, those who are lucky become successful.</p>
-      </div>
+      <div class="footer-col-2"><p>Our purpose is to make sure that some traders, those who are lucky become successful.</p></div>
     </div>
   </div>
   <hr>
@@ -123,8 +92,7 @@ var MenuItems=document.getElementById("MenuItems");
 var menuBtn=document.querySelector(".menue-icon");
 MenuItems.style.maxHeight="0px";
 function menutoggle(){
-  MenuItems.style.maxHeight=
-    MenuItems.style.maxHeight==="0px"?MenuItems.scrollHeight+"px":"0px";
+  MenuItems.style.maxHeight=MenuItems.style.maxHeight==="0px"?MenuItems.scrollHeight+"px":"0px";
 }
 document.addEventListener("click",function(event){
   if(!MenuItems.contains(event.target)&&!menuBtn.contains(event.target)){
@@ -144,11 +112,8 @@ window.togglePassword=function(id,btn){
 };
 function downloadApp(){
   const link=document.createElement("a");
-  link.href="app-release.apk";
-  link.download="app-release.apk";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  link.href="app-release.apk";link.download="app-release.apk";
+  document.body.appendChild(link);link.click();document.body.removeChild(link);
 }
 document.getElementById("logoutLink").addEventListener("click",async function(e){
   e.preventDefault();
@@ -159,13 +124,8 @@ document.getElementById("logoutLink").addEventListener("click",async function(e)
 let currentUser=null;
 
 firebase.auth().onAuthStateChanged(function(user){
-  if(!user){
-    window.location.href="login.html";
-    return;
-  }
+  if(!user){window.location.href="login.html";return}
   currentUser=user;
-
-  // Main balance ONLY from users/{uid}/mainBalance, live
   firebase.database().ref("users/"+user.uid).on("value",snap=>{
     const data=snap.val()||{};
     document.getElementById("userName").textContent=
@@ -173,7 +133,6 @@ firebase.auth().onAuthStateChanged(function(user){
     document.getElementById("mainBalance").textContent=
       "$"+Number(data.mainBalance||0).toFixed(2);
   });
-
   loadTradingAccount(user);
 });
 
@@ -181,23 +140,22 @@ async function loadTradingAccount(user){
   const tbody=document.getElementById("tradingAccountBody");
   try{
     let uid2=null,userData=null;
-
-    const profileSnap=await firebase.database()
-      .ref("users/"+user.uid).once("value");
+    const profileSnap=await firebase.database().ref("users/"+user.uid).once("value");
     const profile=profileSnap.val()||{};
     const myName=(profile.name||profile.fullName||"").trim().toLowerCase();
     const myEmail=(user.email||profile.email||"").trim().toLowerCase();
 
-    if(profile.tradingAccount&&profile.tradingAccount.accountNumber){
-      userData=profile.tradingAccount;
-      uid2=profile.uid2||"account";
-    }
-
-    if(!userData&&profile.uid2){
-      const snap=await firebase.database()
-        .ref("users/"+profile.uid2).once("value");
+    // uid2 link first, verify account still exists
+    if(profile.uid2){
+      const snap=await firebase.database().ref("users/"+profile.uid2).once("value");
       if(snap.exists()&&snap.val().accountNumber){
         uid2=profile.uid2;userData=snap.val();
+      }else{
+        // Deleted by admin, clean stale link and copy
+        await firebase.database().ref("users/"+user.uid).update({
+          uid2:null,tradingAccount:null
+        });
+        await firebase.database().ref("userInfo/"+user.uid+"/uid2").remove();
       }
     }
 
@@ -207,41 +165,35 @@ async function loadTradingAccount(user){
       const accounts=Object.keys(all)
         .filter(key=>all[key]&&all[key].accountNumber)
         .map(key=>({key,...all[key]}));
-
       let match=
         accounts.find(a=>a.ownerUid===user.uid) ||
-        accounts.find(a=>myEmail&&
-          String(a.email||"").trim().toLowerCase()===myEmail);
-
+        accounts.find(a=>myEmail&&String(a.email||"").trim().toLowerCase()===myEmail);
       if(!match&&myName){
-        const byName=accounts.filter(a=>
-          String(a.name||"").trim().toLowerCase()===myName);
+        const byName=accounts.filter(a=>String(a.name||"").trim().toLowerCase()===myName);
         if(byName.length===1)match=byName[0];
       }
-
       if(match){
         uid2=match.key;userData=match;
         await firebase.database().ref("users/"+user.uid).update({
-          uid2:uid2,
-          tradingAccount:userData
+          uid2:uid2,tradingAccount:userData
         });
       }
     }
 
     if(!userData||!userData.accountNumber){
       tbody.innerHTML="<tr><td colspan='5'>No trading account yet. Request funds to get one.</td></tr>";
+      const payBtn=document.getElementById("payFeeBtn");
+      payBtn.textContent="Pay";payBtn.disabled=false;
       return;
     }
 
-    // Live trading balance, separate from main balance
-    if(uid2&&uid2!=="account"){
-      firebase.database().ref("users/"+uid2).on("value",snap=>{
-        const live=snap.val();
-        if(live)renderTradingRow(uid2,live);
-      });
-    }else{
-      renderTradingRow(uid2,userData);
-    }
+    firebase.database().ref("users/"+uid2).on("value",snap=>{
+      const live=snap.val();
+      if(live&&live.accountNumber)renderTradingRow(uid2,live);
+      else{
+        tbody.innerHTML="<tr><td colspan='5'>No trading account yet. Request funds to get one.</td></tr>";
+      }
+    });
   }catch(err){
     console.error("Error loading trading account:",err);
     tbody.innerHTML="<tr><td colspan='5'>Error: "+err.message+
@@ -253,31 +205,20 @@ function renderTradingRow(uid2,userData){
   const tbody=document.getElementById("tradingAccountBody");
   const password=userData.accountPassword||userData.accountPass||"";
   const fee=userData.appFee||"Unpaid";
-
   tbody.innerHTML=`
     <tr>
       <td>${userData.accountNumber}<br>ForexSecretWorld</td>
       <td>$${Number(userData.balance||0).toFixed(2)}</td>
-      <td><button class="btn-action view"
-            onclick="window.location.href='phases.html'">View</button></td>
+      <td><button class="btn-action view" onclick="window.location.href='phases.html'">View</button></td>
       <td>
         <input type="password" value="${password}" id="password-${uid2}" readonly>
-        <button onclick="togglePassword('password-${uid2}',this)"
-                style="border:none;background:none;cursor:pointer;">👁️</button>
+        <button onclick="togglePassword('password-${uid2}',this)" style="border:none;background:none;cursor:pointer;">👁️</button>
       </td>
       <td style="color:${fee==='Paid'?'green':'red'};font-weight:bold">${fee}</td>
     </tr>`;
-
-  // NOTE: trading balance is NOT copied to main balance anymore
-
   const payBtn=document.getElementById("payFeeBtn");
-  if(fee==="Paid"){
-    payBtn.textContent="Paid ✅";
-    payBtn.disabled=true;
-  }else{
-    payBtn.textContent="Pay";
-    payBtn.disabled=false;
-  }
+  if(fee==="Paid"){payBtn.textContent="Paid ✅";payBtn.disabled=true}
+  else{payBtn.textContent="Pay";payBtn.disabled=false}
 }
 
 async function handleRequestFunds(e){
@@ -286,15 +227,22 @@ async function handleRequestFunds(e){
   try{
     const reqSnap=await firebase.database()
       .ref("usersRequestingFunds/"+currentUser.uid).once("value");
-    if(reqSnap.exists()){
-      window.location.href="status.html";
-      return;
-    }
+    if(reqSnap.exists()){window.location.href="status.html";return}
+
     const linkSnap=await firebase.database()
       .ref("users/"+currentUser.uid+"/uid2").once("value");
     if(linkSnap.exists()){
-      showToast("You already have a trading account");
-      return;
+      const uid2=linkSnap.val();
+      const accSnap=await firebase.database().ref("users/"+uid2).once("value");
+      if(accSnap.exists()&&accSnap.val().accountNumber){
+        showToast("You already have a trading account");
+        return;
+      }
+      // Stale link, account deleted by admin, clean it
+      await firebase.database().ref("users/"+currentUser.uid).update({
+        uid2:null,tradingAccount:null
+      });
+      await firebase.database().ref("userInfo/"+currentUser.uid+"/uid2").remove();
     }
     window.location.href="request_funds.html";
   }catch(err){
@@ -302,10 +250,8 @@ async function handleRequestFunds(e){
     showToast("Could not check request status. Please try again.");
   }
 }
-document.getElementById("requestFundsLink")
-  .addEventListener("click",handleRequestFunds);
-document.getElementById("requestFundsBtn")
-  .addEventListener("click",handleRequestFunds);
+document.getElementById("requestFundsLink").addEventListener("click",handleRequestFunds);
+document.getElementById("requestFundsBtn").addEventListener("click",handleRequestFunds);
 </script>
 </body>
 </html>
