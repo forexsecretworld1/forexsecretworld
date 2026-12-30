@@ -158,21 +158,21 @@ document.getElementById("logoutLink").addEventListener("click",async function(e)
 
 let currentUser=null;
 
-firebase.auth().onAuthStateChanged(async function(user){
+firebase.auth().onAuthStateChanged(function(user){
   if(!user){
     window.location.href="login.html";
     return;
   }
   currentUser=user;
 
-  try{
-    const snap=await firebase.database().ref("users/"+user.uid).once("value");
+  // Main balance ONLY from users/{uid}/mainBalance, live
+  firebase.database().ref("users/"+user.uid).on("value",snap=>{
     const data=snap.val()||{};
     document.getElementById("userName").textContent=
       data.name||data.fullName||user.email||"Trader";
     document.getElementById("mainBalance").textContent=
       "$"+Number(data.mainBalance||0).toFixed(2);
-  }catch(err){console.error(err)}
+  });
 
   loadTradingAccount(user);
 });
@@ -188,13 +188,11 @@ async function loadTradingAccount(user){
     const myName=(profile.name||profile.fullName||"").trim().toLowerCase();
     const myEmail=(user.email||profile.email||"").trim().toLowerCase();
 
-    // 1) Direct copy under user: users/{uid}/tradingAccount
     if(profile.tradingAccount&&profile.tradingAccount.accountNumber){
       userData=profile.tradingAccount;
       uid2=profile.uid2||"account";
     }
 
-    // 2) uid2 link
     if(!userData&&profile.uid2){
       const snap=await firebase.database()
         .ref("users/"+profile.uid2).once("value");
@@ -203,7 +201,6 @@ async function loadTradingAccount(user){
       }
     }
 
-    // 3) Search all trading accounts: ownerUid, email, or name
     if(!userData){
       const allSnap=await firebase.database().ref("users").once("value");
       const all=allSnap.val()||{};
@@ -236,36 +233,50 @@ async function loadTradingAccount(user){
       return;
     }
 
-    const password=userData.accountPassword||userData.accountPass||"";
-    const fee=userData.appFee||"Unpaid";
-
-    tbody.innerHTML=`
-      <tr>
-        <td>${userData.accountNumber}<br>ForexSecretWorld</td>
-        <td>$${Number(userData.balance||0).toFixed(2)}</td>
-        <td><button class="btn-action view"
-              onclick="window.location.href='phases.html'">View</button></td>
-        <td>
-          <input type="password" value="${password}" id="password-${uid2}" readonly>
-          <button onclick="togglePassword('password-${uid2}',this)"
-                  style="border:none;background:none;cursor:pointer;">👁️</button>
-        </td>
-        <td style="color:${fee==='Paid'?'green':'red'};font-weight:bold">${fee}</td>
-      </tr>`;
-
-    const mainEl=document.getElementById("mainBalance");
-    if(mainEl.textContent==="$0.00"){
-      mainEl.textContent="$"+Number(userData.balance||0).toFixed(2);
-    }
-    if(fee==="Paid"){
-      const payBtn=document.getElementById("payFeeBtn");
-      payBtn.textContent="Paid ✅";
-      payBtn.disabled=true;
+    // Live trading balance, separate from main balance
+    if(uid2&&uid2!=="account"){
+      firebase.database().ref("users/"+uid2).on("value",snap=>{
+        const live=snap.val();
+        if(live)renderTradingRow(uid2,live);
+      });
+    }else{
+      renderTradingRow(uid2,userData);
     }
   }catch(err){
     console.error("Error loading trading account:",err);
     tbody.innerHTML="<tr><td colspan='5'>Error: "+err.message+
       "<br>UID: "+user.uid+"<br>Email: "+user.email+"</td></tr>";
+  }
+}
+
+function renderTradingRow(uid2,userData){
+  const tbody=document.getElementById("tradingAccountBody");
+  const password=userData.accountPassword||userData.accountPass||"";
+  const fee=userData.appFee||"Unpaid";
+
+  tbody.innerHTML=`
+    <tr>
+      <td>${userData.accountNumber}<br>ForexSecretWorld</td>
+      <td>$${Number(userData.balance||0).toFixed(2)}</td>
+      <td><button class="btn-action view"
+            onclick="window.location.href='phases.html'">View</button></td>
+      <td>
+        <input type="password" value="${password}" id="password-${uid2}" readonly>
+        <button onclick="togglePassword('password-${uid2}',this)"
+                style="border:none;background:none;cursor:pointer;">👁️</button>
+      </td>
+      <td style="color:${fee==='Paid'?'green':'red'};font-weight:bold">${fee}</td>
+    </tr>`;
+
+  // NOTE: trading balance is NOT copied to main balance anymore
+
+  const payBtn=document.getElementById("payFeeBtn");
+  if(fee==="Paid"){
+    payBtn.textContent="Paid ✅";
+    payBtn.disabled=true;
+  }else{
+    payBtn.textContent="Pay";
+    payBtn.disabled=false;
   }
 }
 
