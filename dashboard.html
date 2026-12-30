@@ -1,423 +1,300 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FOREX SECRET WORLD</title>
-  <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    .message-box {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      padding: 15px 20px;
-      border-radius: 5px;
-      color: white;
-      display: none;
-      z-index: 9999;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FOREX SECRET WORLD</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+<script src="firebase.js"></script>
+<style>
+.toast{position:fixed;top:20px;right:20px;background:#222;color:#fff;
+  padding:12px 20px;border-radius:8px;display:none;z-index:9999}
+</style>
 </head>
 <body>
-  <div class="header">
-    <div class="container">
-      <div class="navbar">
-        <div class="logo">
-          <img src="logo2.png" width="155px">
-        </div>
-        <nav>
-          <ul id="MenuItems">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="#" id="requestFundsLink">Request funds</a></li>
-            <li><a href="withdraw.html">Withdraw funds</a></li>
-            <li><a href="transfer.html">Transfer funds</a></li>
-            <li><a href="phases.html">View phases</a></li>
-            <li><a href="profile.html">Upload documents</a></li>
-            <li><a href="profile.html">Profile</a></li>
-            <li><a href="#" id="logoutBtn">Logout</a></li>
-          </ul>
-        </nav>
-        <img src="menue.png" class="menue-icon" onclick="menutoggle()">
-      </div>
+<div class="toast" id="toast"></div>
 
-      <!-- Dashboard -->
-      <div class="row">
-        <div class="col-2 dashboard">
-          <h1>Client Dashboard</h1>
-          <div class="balance-card">
-            <h2>Main Balance: <span id="mainBalance">$0.00</span></h2>
-            <p>Name: <span id="userName">Loading...</span></p>
-          </div>
-
-          <!-- Account Table inside scrollable container -->
-          <div class="table-container">
-            <table class="account-table" border="1" cellspacing="0" cellpadding="8">
-              <thead>
-                <tr>
-                  <th>Account</th>
-                  <th>Balance</th>
-                  <th>Phases</th>
-                  <th>Password</th>
-                  <th>Software fee status</th>
-                </tr>
-              </thead>
-              <tbody id="tradingAccountBody">
-                <tr><td colspan="5">Loading trading account...</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Buttons BELOW the table -->
-          <div class="action-buttons">
-            <button class="btn-action deposit" id="requestFundsBtn">Request funds</button>
-            <button class="btn-action withdraw" onclick="window.location.href='withdraw.html'">Withdraw funds</button>
-            <button class="btn-action transfer" onclick="window.location.href='transfer.html'">Transfer funds</button>
-          </div>
-
-          <!-- Platforms Table -->
-          <div class="table-container">
-            <table class="account-table" border="1" cellspacing="0" cellpadding="8">
-              <thead>
-                <tr>
-                  <th>Platforms</th>
-                  <th>Supported</th>
-                  <th>Software Fee</th>
-                  <th>Android version</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>MT4</td><td>❌</td><td>Free</td><td><button class="btn2-action download grey">Download</button></td></tr>
-                <tr><td>MT5</td><td>❌</td><td>Free</td><td><button class="btn2-action download grey">Download</button></td></tr>
-                <tr>
-                  <td>FluxiTrade</td>
-                  <td>✅</td>
-                  <td><button class="btn2-action pay" onclick="window.location.href='pay.html'">Pay</button></td>
-                  <td><button class="btn2-action download green" onclick="downloadApp()">Download</button></td>
-                </tr>
-                <tr><td>cTrader</td><td>❌</td><td>Free</td><td><button class="btn2-action download grey">Download</button></td></tr>
-                <tr><td>TradingView</td><td>❌</td><td>Free</td><td><button class="btn2-action download grey">Download</button></td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Terms and Conditions -->
-          <div class="terms-section" style="margin-top:20px;">
-            <p><strong>Terms and Conditions</strong></p>
-            <p>
-              Participants in this proprietary trading program agree to the following terms and conditions: 
-              Traders who successfully reach the final phase and achieve the minimum required profit target 
-              from the market are entitled to a 50/50 profit share arrangement with the firm. The maximum 
-              leverage available is 1:1000; however, leverage may be reduced during major news events to 
-              encourage proper risk management, while still allowing greater profit opportunities. Each 
-              funding contract is valid for a period of 30 days and has a minimum funding of $500. Traders 
-              can be granted more than $500 depending on a trader's performance, only trading within London
-              and New York sessions is permitted only on this time interval (09:00 AM to 00:00 AM, Time zone: GMT+3 ),
-              all opened positions beyond this time interval will be closed automatically. If a trader fails 
-              to meet the minimum profit target required in any phase, the funding contract will be 
-              terminated immediately. These conditions are designed to ensure fairness, encourage responsible 
-              trading practices, maintain the integrity of the program, and long-term success.
-            </p>
-          </div>
-        </div>
-      </div>
+<div class="header">
+  <div class="container">
+    <div class="navbar">
+      <div class="logo"><img src="logo2.png" width="155px"></div>
+      <nav>
+        <ul id="MenuItems">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="#" id="requestFundsLink">Request funds</a></li>
+          <li><a href="withdraw.html">Withdraw funds</a></li>
+          <li><a href="phases.html">View phases</a></li>
+          <li><a href="#" id="logoutLink">Logout</a></li>
+        </ul>
+      </nav>
+      <img src="menue.png" class="menue-icon" onclick="menutoggle()">
     </div>
-  </div>
 
-  <!-- Footer -->
-  <div class="footer">
-    <div class="container">
-      <div class="row">
-        <div class="footer-col-1"><img src="logo2.png"></div>
-        <div class="footer-col-2"><p>Our purpose is to make sure that some traders, those who are lucky become successful.</p></div>
-      </div>
-    </div>
-    <hr>
-    <p class="copyright">Copyright 1988-2025 : Forex secret world</p>
-  </div>
+    <div class="row">
+      <div class="col-2 dashboard">
+        <h1>Client Dashboard</h1>
+        <div class="balance-card">
+          <h2>Main Balance: <span id="mainBalance">$0.00</span></h2>
+          <p>Name: <span id="userName">Loading...</span></p>
+        </div>
 
-  <!-- Message Box -->
-  <div id="messageBox" class="message-box"></div>
-
-  <script>
-    // Menu toggle
-    var MenuItems = document.getElementById("MenuItems");
-    var menuBtn = document.querySelector(".menue-icon");
-    MenuItems.style.maxHeight = "0px";
-
-    function menutoggle() {
-      if (MenuItems.style.maxHeight === "0px") {
-        MenuItems.style.maxHeight = MenuItems.scrollHeight + "px";
-      } else {
-        MenuItems.style.maxHeight = "0px";
-      }
-    }
-
-    document.addEventListener("click", function(event) {
-      if (!MenuItems.contains(event.target) && !menuBtn.contains(event.target)) {
-        MenuItems.style.maxHeight = "0px";
-      }
-    });
-
-    function showMessage(message, isSuccess = false) {
-      const box = document.getElementById("messageBox");
-      box.textContent = message;
-      box.style.background = isSuccess ? "#4CAF50" : "#f44336";
-      box.style.display = "block";
-      setTimeout(() => {
-        box.style.display = "none";
-      }, 4000);
-    }
-  </script>
-
-  <!-- Main Dashboard Script -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { getDatabase, ref, get, child } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyABQqlqvqqsrb2B7K8URa3Mj2BToXsabPQ",
-      authDomain: "black-dox.firebaseapp.com",
-      databaseURL: "https://black-dox.firebaseio.com",
-      projectId: "black-dox",
-      storageBucket: "black-dox.appspot.com",
-      messagingSenderId: "45035762443",
-      appId: "1:45035762443:web:4101a6774e6f4f1d15e80e",
-      measurementId: "G-B7HB0T95TP"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-
-    let currentUser = null;
-    let currentUid = null;
-
-    // Logout function
-    document.getElementById("logoutBtn").addEventListener("click", async (e) => {
-      e.preventDefault();
-      await signOut(auth);
-      localStorage.removeItem("savedEmail");
-      localStorage.removeItem("savedPassword");
-      localStorage.removeItem("savedUserInfo");
-      window.location.href = "login.html";
-    });
-
-    // Check authentication and load user data
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.href = "login.html";
-        return;
-      }
-
-      currentUser = user;
-      currentUid = user.uid;
-      console.log("User logged in:", currentUid);
-
-      try {
-        // Load user info from userInfo node
-        const userInfoSnap = await get(child(ref(db), `users/${currentUid}`));
-        if (userInfoSnap.exists()) {
-          const userData = userInfoSnap.val();
-          document.getElementById("userName").textContent = userData.name || "User";
-          document.getElementById("mainBalance").textContent = `$${userData.mainBalance || "0.00"}`;
-        }
-
-        // Load trading account using uid2 from userInfo
-        const uid2Snap = await get(child(ref(db), `userInfo/${currentUid}/uid2`));
-        
-        const tbody = document.getElementById("tradingAccountBody");
-        
-        if (uid2Snap.exists()) {
-          const uid2 = uid2Snap.val();
-          const tradingAccountSnap = await get(child(ref(db), `users/${uid2}`));
-          
-          if (tradingAccountSnap.exists()) {
-            const tradingData = tradingAccountSnap.val();
-            
-            tbody.innerHTML = `
+        <div class="table-container">
+          <table class="account-table" border="1" cellspacing="0" cellpadding="8">
+            <thead>
               <tr>
-                <td>${tradingData.accountNumber || "N/A"}<br>ForexSecretWorld</td>
-                <td>$${tradingData.balance?.toFixed(2) || "0.00"}</td>
-                <td><button id="viewBtn" class="btn-action view">View</button></td>
-                <td>
-                  <input type="password" value="${tradingData.accountPassword || ""}" id="tradingPassword" readonly>
-                  <button id="toggleTradingPwd" style="border:none; background:none; cursor:pointer;">👁️</button>
-                </td>
-                <td>${tradingData.appFee || "Unpaid"}</td>
+                <th>Account</th><th>Balance</th><th>Phases</th>
+                <th>Password</th><th>Software fee status</th>
               </tr>
-            `;
-            
-            // Toggle password visibility
-            const toggleBtn = document.getElementById("toggleTradingPwd");
-            if (toggleBtn) {
-              toggleBtn.onclick = () => {
-                const pwdField = document.getElementById("tradingPassword");
-                pwdField.type = pwdField.type === "password" ? "text" : "password";
-              };
-            }
-            
-            // View button - redirect to phases
-            const viewBtn = document.getElementById("viewBtn");
-            if (viewBtn) {
-              viewBtn.onclick = () => {
-                window.location.href = "phases.html";
-              };
-            }
-          } else {
-            tbody.innerHTML = '<tr><td colspan="5">No trading account found</td></tr>';
-          }
-        } else {
-          tbody.innerHTML = '<tr><td colspan="5">No trading account assigned yet</td></tr>';
-        }
-        
-      } catch (error) {
-        console.error("Error loading dashboard data:", error);
-        showMessage("Error loading dashboard data", false);
-      }
-    });
+            </thead>
+            <tbody id="tradingAccountBody">
+              <tr><td colspan="5">Loading trading account...</td></tr>
+            </tbody>
+          </table>
+        </div>
 
-    // Request funds handler
-    const requestFundsLink = document.getElementById("requestFundsLink");
-    const requestFundsBtn = document.getElementById("requestFundsBtn");
+        <div class="action-buttons">
+          <button class="btn-action deposit" id="requestFundsBtn">Request funds</button>
+          <button class="btn-action withdraw" onclick="window.location.href='withdraw.html'">Withdraw funds</button>
+        </div>
 
-    async function handleRequestFunds(e) {
-      e.preventDefault();
-      
-      if (!currentUid) {
-        showMessage("Please wait, loading user data...", false);
-        return;
-      }
-      
-      try {
-        // Check if user already has a pending request
-        const requestSnap = await get(child(ref(db), `usersRequestingFunds/${currentUid}`));
-        
-        if (requestSnap.exists()) {
-          window.location.href = "status.html";
-        } else {
-          // Check if user already has a trading account
-          const uid2Snap = await get(child(ref(db), `userInfo/${currentUid}/uid2`));
-          if (uid2Snap.exists()) {
-            const uid2 = uid2Snap.val();
-            const tradingSnap = await get(child(ref(db), `users/${uid2}`));
-            if (tradingSnap.exists()) {
-              showMessage("You already have an active trading account.", false);
-              return;
-            }
-          }
-          window.location.href = "request_funds.html";
-        }
-      } catch (error) {
-        console.error("Error checking request status:", error);
-        showMessage("Error checking request status", false);
+        <div class="table-container">
+          <table class="account-table" border="1" cellspacing="0" cellpadding="8">
+            <thead>
+              <tr><th>Platforms</th><th>Supported</th><th>Software Fee</th><th>Android version</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>MT4</td><td>❌</td><td>Free</td>
+                <td><button class="btn2-action download grey">Download</button></td></tr>
+              <tr><td>MT5</td><td>❌</td><td>Free</td>
+                <td><button class="btn2-action download grey">Download</button></td></tr>
+              <tr><td>FluxiTrade</td><td>✅</td>
+                <td><button class="btn2-action pay" id="payFeeBtn" onclick="window.location.href='pay.html'">Pay</button></td>
+                <td><button class="btn2-action download green" onclick="downloadApp()">Download</button></td></tr>
+              <tr><td>cTrader</td><td>❌</td><td>Free</td>
+                <td><button class="btn2-action download grey">Download</button></td></tr>
+              <tr><td>TradingView</td><td>❌</td><td>Free</td>
+                <td><button class="btn2-action download grey">Download</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="terms-section" style="margin-top:20px;">
+          <p><strong>Terms and Conditions</strong></p>
+          <p>
+            Participants in this proprietary trading program agree to the following terms and conditions:
+            Traders who successfully reach the final phase and achieve the minimum required profit target
+            from the market are entitled to a 50/50 profit share arrangement with the firm. The maximum
+            leverage available is 1:1000; however, leverage may be reduced during major news events to
+            encourage proper risk management, while still allowing greater profit opportunities. Each
+            funding contract is valid for a period of 30 days and has a minimum funding of $500. Traders
+            can be granted more than $500 depending on a trader's performance, only trading within London
+            and New York sessions is permitted only on this time interval (09:00 AM to 00:00 AM, Time zone: GMT+3),
+            all opened positions beyond this time interval will be closed automatically. If a trader fails
+            to meet the minimum profit target required in any phase, the funding contract will be
+            terminated immediately. These conditions are designed to ensure fairness, encourage responsible
+            trading practices, maintain the integrity of the program, and long-term success.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="footer-col-1"><img src="logo2.png"></div>
+      <div class="footer-col-2">
+        <p>Our purpose is to make sure that some traders, those who are lucky become successful.</p>
+      </div>
+    </div>
+  </div>
+  <hr>
+  <p class="copyright">Copyright 1988-2025 : Forex secret world</p>
+</div>
+
+<script>
+var MenuItems=document.getElementById("MenuItems");
+var menuBtn=document.querySelector(".menue-icon");
+MenuItems.style.maxHeight="0px";
+function menutoggle(){
+  MenuItems.style.maxHeight=
+    MenuItems.style.maxHeight==="0px"?MenuItems.scrollHeight+"px":"0px";
+}
+document.addEventListener("click",function(event){
+  if(!MenuItems.contains(event.target)&&!menuBtn.contains(event.target)){
+    MenuItems.style.maxHeight="0px";
+  }
+});
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;t.style.display="block";
+  setTimeout(()=>t.style.display="none",3200);
+}
+window.togglePassword=function(id,btn){
+  const field=document.getElementById(id);
+  if(!field)return;
+  field.type=field.type==="password"?"text":"password";
+  if(btn)btn.textContent=field.type==="password"?"👁️":"🙈";
+};
+function downloadApp(){
+  const link=document.createElement("a");
+  link.href="app-release.apk";
+  link.download="app-release.apk";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+document.getElementById("logoutLink").addEventListener("click",async function(e){
+  e.preventDefault();
+  await firebase.auth().signOut();
+  window.location.href="index.html";
+});
+
+let currentUser=null;
+
+firebase.auth().onAuthStateChanged(async function(user){
+  if(!user){
+    window.location.href="login.html";
+    return;
+  }
+  currentUser=user;
+
+  try{
+    const snap=await firebase.database().ref("users/"+user.uid).once("value");
+    const data=snap.val()||{};
+    document.getElementById("userName").textContent=
+      data.name||data.fullName||user.email||"Trader";
+    document.getElementById("mainBalance").textContent=
+      "$"+Number(data.mainBalance||0).toFixed(2);
+  }catch(err){console.error(err)}
+
+  loadTradingAccount(user);
+});
+
+async function loadTradingAccount(user){
+  const tbody=document.getElementById("tradingAccountBody");
+  try{
+    let uid2=null,userData=null;
+
+    const profileSnap=await firebase.database()
+      .ref("users/"+user.uid).once("value");
+    const profile=profileSnap.val()||{};
+    const myName=(profile.name||profile.fullName||"").trim().toLowerCase();
+    const myEmail=(user.email||profile.email||"").trim().toLowerCase();
+
+    // 1) Direct copy under user: users/{uid}/tradingAccount
+    if(profile.tradingAccount&&profile.tradingAccount.accountNumber){
+      userData=profile.tradingAccount;
+      uid2=profile.uid2||"account";
+    }
+
+    // 2) uid2 link
+    if(!userData&&profile.uid2){
+      const snap=await firebase.database()
+        .ref("users/"+profile.uid2).once("value");
+      if(snap.exists()&&snap.val().accountNumber){
+        uid2=profile.uid2;userData=snap.val();
       }
     }
 
-    if (requestFundsLink) requestFundsLink.addEventListener("click", handleRequestFunds);
-    if (requestFundsBtn) requestFundsBtn.addEventListener("click", handleRequestFunds);
-  </script>
+    // 3) Search all trading accounts: ownerUid, email, or name
+    if(!userData){
+      const allSnap=await firebase.database().ref("users").once("value");
+      const all=allSnap.val()||{};
+      const accounts=Object.keys(all)
+        .filter(key=>all[key]&&all[key].accountNumber)
+        .map(key=>({key,...all[key]}));
 
-  <!-- Download app -->
-  <script>
-    function downloadApp() {
-      const link = document.createElement('a');
-      link.href = 'app-release.apk';
-      link.download = 'app-release.apk';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      let match=
+        accounts.find(a=>a.ownerUid===user.uid) ||
+        accounts.find(a=>myEmail&&
+          String(a.email||"").trim().toLowerCase()===myEmail);
+
+      if(!match&&myName){
+        const byName=accounts.filter(a=>
+          String(a.name||"").trim().toLowerCase()===myName);
+        if(byName.length===1)match=byName[0];
+      }
+
+      if(match){
+        uid2=match.key;userData=match;
+        await firebase.database().ref("users/"+user.uid).update({
+          uid2:uid2,
+          tradingAccount:userData
+        });
+      }
     }
-  </script>
+
+    if(!userData||!userData.accountNumber){
+      tbody.innerHTML="<tr><td colspan='5'>No trading account yet. Request funds to get one.</td></tr>";
+      return;
+    }
+
+    const password=userData.accountPassword||userData.accountPass||"";
+    const fee=userData.appFee||"Unpaid";
+
+    tbody.innerHTML=`
+      <tr>
+        <td>${userData.accountNumber}<br>ForexSecretWorld</td>
+        <td>$${Number(userData.balance||0).toFixed(2)}</td>
+        <td><button class="btn-action view"
+              onclick="window.location.href='phases.html'">View</button></td>
+        <td>
+          <input type="password" value="${password}" id="password-${uid2}" readonly>
+          <button onclick="togglePassword('password-${uid2}',this)"
+                  style="border:none;background:none;cursor:pointer;">👁️</button>
+        </td>
+        <td style="color:${fee==='Paid'?'green':'red'};font-weight:bold">${fee}</td>
+      </tr>`;
+
+    const mainEl=document.getElementById("mainBalance");
+    if(mainEl.textContent==="$0.00"){
+      mainEl.textContent="$"+Number(userData.balance||0).toFixed(2);
+    }
+    if(fee==="Paid"){
+      const payBtn=document.getElementById("payFeeBtn");
+      payBtn.textContent="Paid ✅";
+      payBtn.disabled=true;
+    }
+  }catch(err){
+    console.error("Error loading trading account:",err);
+    tbody.innerHTML="<tr><td colspan='5'>Error: "+err.message+
+      "<br>UID: "+user.uid+"<br>Email: "+user.email+"</td></tr>";
+  }
+}
+
+async function handleRequestFunds(e){
+  e.preventDefault();
+  if(!currentUser)return;
+  try{
+    const reqSnap=await firebase.database()
+      .ref("usersRequestingFunds/"+currentUser.uid).once("value");
+    if(reqSnap.exists()){
+      window.location.href="status.html";
+      return;
+    }
+    const linkSnap=await firebase.database()
+      .ref("users/"+currentUser.uid+"/uid2").once("value");
+    if(linkSnap.exists()){
+      showToast("You already have a trading account");
+      return;
+    }
+    window.location.href="request_funds.html";
+  }catch(err){
+    console.error(err);
+    showToast("Could not check request status. Please try again.");
+  }
+}
+document.getElementById("requestFundsLink")
+  .addEventListener("click",handleRequestFunds);
+document.getElementById("requestFundsBtn")
+  .addEventListener("click",handleRequestFunds);
+</script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
