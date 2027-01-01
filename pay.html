@@ -1,252 +1,305 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Forex Secret World - Pay Software Fee</title>
-  <!-- Firebase -->
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
-  <script src="firebase.js"></script>
-  
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <style>
-    .payment-section {
-      padding: 15px;
-      margin: 20px;
-      text-align: center;
-    }
-    
-    .payment-section h2 {
-      color: #ff523b;
-      margin-bottom: 30px;
-    }
-    
-    .payment-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      max-width: 300px;
-      margin: 0 auto;
-    }
-    
-    .payment-btn {
-      padding: 15px 30px;
-      border: none;
-      border-radius: 5px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      width: 100%;
-      font-family: 'Poppins', sans-serif;
-    }
-    
-    .payWithMainBalance {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-    }
-    
-    .payWithMainBalance:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-    }
-    
-    .payWithPaypal {
-      background: #ffc439;
-      color: #111111;
-      border: 1px solid #e0e0e0;
-    }
-    
-    .payWithPaypal:hover {
-      background: #f5b931;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 15px rgba(255, 196, 57, 0.4);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forex Secret World - Pay Software Fee</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+<script src="firebase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.payment-section{padding:15px;margin:20px;text-align:center;font-family:Poppins,sans-serif}
+.payment-section h2{color:#ff523b;margin-bottom:14px}
+.account-box{background:#fff3f0;border:1px solid #ffd0c7;border-radius:12px;padding:18px;max-width:460px;margin:0 auto 22px;line-height:1.9}
+.payment-buttons{display:flex;flex-direction:column;gap:15px;max-width:360px;margin:0 auto}
+.payment-btn{padding:15px 30px;border:none;border-radius:5px;font-size:16px;font-weight:600;cursor:pointer;width:100%;font-family:Poppins,sans-serif}
+.payWithMainBalance{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+#paypalButtons{max-width:360px;margin:0 auto}
+#messageBox{position:fixed;top:20px;right:20px;padding:15px 20px;border-radius:5px;color:#fff;display:none;z-index:9999}
+.note{color:#888;font-size:13px;max-width:460px;margin:16px auto;line-height:1.7}
+</style>
 </head>
 <body>
 
-  <!-- Original Header -->
-  <div class="header">
-    <div class="container">
-      <div class="navbar">
-        <div class="logo">
-          <img src="logo2.png" width="155px">
-        </div>
-        <nav>
-          <ul id="MenuItems">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="dashboard.html">Back</a></li>
-          </ul>
-        </nav>
-        <img src="menue.png" class="menue-icon" onclick="menutoggle()">
+<div class="header">
+  <div class="container">
+    <div class="navbar">
+      <div class="logo"><img src="logo2.png" width="155px"></div>
+      <nav>
+        <ul id="MenuItems">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="dashboard.html">Back</a></li>
+        </ul>
+      </nav>
+      <img src="menue.png" class="menue-icon" onclick="menutoggle()">
+    </div>
+  </div>
+</div>
+
+<section class="payment-section">
+  <h2 id="feeTitle">Pay Software Fee</h2>
+
+  <div class="account-box" id="accountBox">Loading your real account...</div>
+
+  <div class="payment-buttons" id="mainButtons" style="display:none">
+    <button type="button" class="payment-btn payWithMainBalance"
+      onclick="window.location.href='mainBalancePay.html'">
+      Pay with Main Balance
+    </button>
+  </div>
+
+  <div id="paypalButtons"></div>
+
+  <div class="note">
+    PayPal payment goes to the PayPal business account that owns the Client ID below.
+    After payment, software fee becomes Paid automatically.
+  </div>
+</section>
+
+<div id="messageBox"></div>
+
+<div class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="footer-col-1"><img src="logo2.png"></div>
+      <div class="footer-col-2">
+        <p>Our purpose is to make sure that some traders, those who are lucky become successful.</p>
       </div>
     </div>
   </div>
+  <hr>
+  <p class="copyright">Copyright 1988-2025 : Forex secret world</p>
+</div>
 
-  <!-- Pay Section -->
-  <section class="payment-section">
-    <h2>Pay Software Fee - $46.00</h2>
-    
-    <!-- Payment Buttons -->
-    <div class="payment-buttons" id="mainButtons">
-      <button type="button" class="payment-btn payWithMainBalance" onclick="window.location.href='mainBalancePay.html'">Pay with Main Balance</button>
-      <button type="button" class="payment-btn payWithPaypal" onclick="payWithPaypal()">Debit/Credit Card or PayPal</button>
-    </div>
-  </section>
+<script>
+var MenuItems=document.getElementById("MenuItems");
+var menuBtn=document.querySelector(".menue-icon");
+MenuItems.style.maxHeight="0px";
 
-  <!-- Message Box -->
-  <div id="messageBox" style="position: fixed; top: 20px; right: 20px; padding: 15px 20px; border-radius: 5px; color: white; display: none; z-index: 9999;"></div>
+function menutoggle(){
+  MenuItems.style.maxHeight=
+    MenuItems.style.maxHeight==="0px"
+      ? MenuItems.scrollHeight+"px"
+      : "0px";
+}
+document.addEventListener("click",function(event){
+  if(!MenuItems.contains(event.target)&&!menuBtn.contains(event.target)){
+    MenuItems.style.maxHeight="0px";
+  }
+});
 
-  <!-- Original Footer -->
-  <div class="footer">
-    <div class="container">
-      <div class="row">
-        <div class="footer-col-1">
-          <img src="logo2.png"> 
-        </div>
-        <div class="footer-col-2">
-          <p>Our purpose is to make sure that some traders, those who are lucky become successful.</p> 
-        </div>
-      </div>
-    </div>
-    <hr>
-    <p class="copyright">Copyright 1988-2025 : Forex secret world</p>
-  </div>
+function showMessage(message,isSuccess){
+  var box=document.getElementById("messageBox");
+  box.style.background=isSuccess===false?"#f44336":"#4CAF50";
+  box.textContent=message;
+  box.style.display="block";
+  setTimeout(function(){box.style.display="none"},4500);
+}
 
-  <!-- Menu Toggle JS -->
-  <script>
-    var MenuItems = document.getElementById("MenuItems");
-    var menuBtn = document.querySelector(".menue-icon");
+var PLANS={
+  500:10,1000:15,2000:20,3000:25,5000:30,7500:35,
+  10000:40,12500:45,15000:50,17500:55,20000:60
+};
 
-    MenuItems.style.maxHeight = "0px";
+var currentUser=null;
+var profile={};
+var realUid2=null;
+var realAccount=null;
+var feeAmount=0;
+var paypalRendered=false;
 
-    function menutoggle() {
-      if (MenuItems.style.maxHeight === "0px") {
-        MenuItems.style.maxHeight = MenuItems.scrollHeight + "px";
-      } else {
-        MenuItems.style.maxHeight = "0px";
-      }
+firebase.auth().onAuthStateChanged(function(user){
+  if(!user){
+    window.location.href="login.html";
+    return;
+  }
+  currentUser=user;
+  loadRealAccount();
+});
+
+function loadRealAccount(){
+  firebase.database().ref("users/"+currentUser.uid).once("value")
+  .then(function(snap){
+    profile=snap.val()||{};
+    realUid2=profile.uid2||null;
+
+    if(realUid2)return realUid2;
+
+    return firebase.database()
+      .ref("userInfo/"+currentUser.uid+"/uid2")
+      .once("value")
+      .then(function(s){return s.val()});
+  })
+  .then(function(uid2){
+    realUid2=uid2;
+
+    if(!realUid2){
+      document.getElementById("accountBox").innerHTML=
+        "<b>No real account yet</b><br>Request funds first. Demo account is free, no payment needed.";
+      return null;
     }
 
-    document.addEventListener("click", function(event) {
-      if (!MenuItems.contains(event.target) && !menuBtn.contains(event.target)) {
-        MenuItems.style.maxHeight = "0px";
-      }
-    });
+    return firebase.database().ref("users/"+realUid2).once("value");
+  })
+  .then(function(snap){
+    if(!snap)return;
 
-    function showMessage(message, isSuccess = true) {
-      const box = document.getElementById("messageBox");
-      box.style.background = isSuccess ? "#4CAF50" : "#f44336";
-      box.textContent = message;
-      box.style.display = "block";
-      setTimeout(() => {
-        box.style.display = "none";
-      }, 4000);
+    realAccount=snap.val();
+
+    if(!realAccount||!realAccount.accountNumber){
+      document.getElementById("accountBox").innerHTML=
+        "<b>Real account not found</b><br>Contact admin.";
+      return;
     }
-  </script>
 
-  <!-- Load PayPal SDK -->
-  <script src="https://www.paypal.com/sdk/js?client-id=ATMbyWh7-xm6nqFl4Biy_WazK0Zacj7fnqTlVvHn5jx7mvOUcaBpqXxMHgcYM1D2nmk1Nva_SZXjtrpn&currency=USD"></script>
+    if(String(realAccount.accountType||"real").toLowerCase()==="demo"){
+      document.getElementById("accountBox").innerHTML=
+        "<b>Demo account is free</b><br>No software fee payment needed.";
+      return;
+    }
 
-  <script>
-    let currentUser = null;
+    var accountSize=Number(
+      realAccount.startingBalance||
+      realAccount.requestedBalance||
+      realAccount.balance||
+      500
+    );
 
-    // Pay with PayPal - OPENS PAYPAL PAYMENT PAGE DIRECTLY
-    function payWithPaypal() {
-      if (!currentUser) {
-        showMessage("❌ Please log in first.", false);
-        return;
-      }
+    feeAmount=Number(
+      realAccount.softwareFeeAmount||
+      PLANS[accountSize]||
+      10
+    );
 
-      // Show info message
-      alert("ℹ️ Full access to FluxiTrade can take up to 24 hours after successful payment.");
-      
-      // Create PayPal order and redirect to payment page
-      if (typeof paypal !== 'undefined') {
-        paypal.Buttons({
-          style: { 
-            layout: 'horizontal',
-            color: 'gold',
-            shape: 'rect',
-            label: 'paypal',
-            height: 40
-          },
-          
-          createOrder: function(data, actions) {
-            return actions.order.create({
-              purchase_units: [{
-                description: "FluxiTrade Software Access",
-                amount: { 
-                  currency_code: "USD", 
-                  value: "46.00" 
-                }
-              }],
-              application_context: {
-                shipping_preference: 'NO_SHIPPING'
-              }
-            });
-          },
+    document.getElementById("feeTitle").textContent=
+      "Pay Software Fee - $"+feeAmount.toFixed(2);
 
-          onApprove: function(data, actions) {
-            return actions.order.capture().then(async function(details) {
-              console.log(`Payment successful! Thank you, ${details.payer.name.given_name}.`);
-              
-              // Update software fee status in Firebase
-              await db.ref('users/' + currentUser.uid).update({ 
-                appFee: "Paid" 
-              });
-              
-              showMessage("✅ Payment successful! Redirecting to phases...", true);
-              
-              // Redirect to phases after 2 seconds
-              setTimeout(() => {
-                window.location.href = "phases.html";
-              }, 2000);
-            });
-          },
+    document.getElementById("accountBox").innerHTML=
+      "<b>Real Account:</b> $"+accountSize.toLocaleString()+"<br>"+
+      "<b>Login ID:</b> "+realAccount.accountNumber+"<br>"+
+      "<b>Server:</b> ForexSecretWorld-Live<br>"+
+      "<b>Leverage:</b> 1:"+(realAccount.leverage||100)+"<br>"+
+      "<b>Software Fee:</b> $"+feeAmount.toFixed(2)+"<br>"+
+      "<b>Status:</b> "+(realAccount.appFee||"Unpaid");
 
-          onCancel: function() {
-            console.log("Payment cancelled.");
-            showMessage("Payment cancelled.", false);
-          },
+    if(realAccount.appFee==="Paid"){
+      document.getElementById("accountBox").innerHTML+=
+        "<br><br><b style='color:green'>Software fee already Paid</b>";
+      setTimeout(function(){
+        window.location.href="phases.html";
+      },1800);
+      return;
+    }
 
-          onError: function(err) {
-            console.error('PayPal error:', err);
-            showMessage("❌ Payment failed. Please try again.", false);
+    document.getElementById("mainButtons").style.display="flex";
+    renderPayPal();
+  })
+  .catch(function(err){
+    console.error(err);
+    document.getElementById("accountBox").textContent="Error: "+err.message;
+    showMessage("Error: "+err.message,false);
+  });
+}
+
+function renderPayPal(){
+  if(paypalRendered)return;
+  paypalRendered=true;
+
+  if(typeof paypal==="undefined"){
+    showMessage("PayPal failed to load. Refresh page.",false);
+    return;
+  }
+
+  paypal.Buttons({
+    style:{
+      layout:"vertical",
+      color:"gold",
+      shape:"rect",
+      label:"paypal"
+    },
+
+    createOrder:function(data,actions){
+      return actions.order.create({
+        purchase_units:[{
+          description:
+            "FluxiTrade Software Fee - "+
+            realAccount.accountNumber+
+            " - $"+Number(realAccount.startingBalance||realAccount.balance).toLocaleString()+
+            " Real Account",
+          custom_id:realUid2,
+          amount:{
+            currency_code:"USD",
+            value:feeAmount.toFixed(2)
           }
+        }],
+        application_context:{
+          shipping_preference:"NO_SHIPPING"
+        }
+      });
+    },
 
-        }).render('body'); // Render to body temporarily
-        
-        // Find the PayPal button and click it programmatically
-        setTimeout(() => {
-          const paypalButton = document.querySelector('.paypal-button');
-          if (paypalButton) {
-            paypalButton.click();
-          } else {
-            // Alternative: create a redirect link
-            window.location.href = "https://www.paypal.com/ncp/payment/8SRLDNT7NLACS";
-          }
-        }, 500);
-      } else {
-        // Fallback to direct link
-        window.location.href = "https://www.paypal.com/ncp/payment/8SRLDNT7NLACS";
-      }
+    onApprove:function(data,actions){
+      return actions.order.capture().then(function(details){
+        var paidAmount=Number(
+          details.purchase_units[0].payments.captures[0].amount.value
+        );
+
+        if(paidAmount!==Number(feeAmount.toFixed(2))){
+          showMessage("Payment amount does not match software fee.",false);
+          return;
+        }
+
+        var updates={};
+        updates["users/"+realUid2+"/appFee"]="Paid";
+        updates["users/"+realUid2+"/softwareFeePaidAt"]=Date.now();
+        updates["users/"+realUid2+"/softwareFeePayPalOrderId"]=data.orderID;
+        updates["users/"+realUid2+"/softwareFeePayPalCaptureId"]=
+          details.purchase_units[0].payments.captures[0].id;
+
+        updates["payments/"+data.orderID]={
+          uid:currentUser.uid,
+          uid2:realUid2,
+          accountNumber:realAccount.accountNumber,
+          accountSize:Number(realAccount.startingBalance||realAccount.balance),
+          amount:paidAmount,
+          currency:"USD",
+          method:"PayPal",
+          status:"Paid",
+          payerEmail:details.payer.email_address||"",
+          payerName:
+            (details.payer.name.given_name||"")+" "+
+            (details.payer.name.surname||""),
+          createdAt:Date.now()
+        };
+
+        return firebase.database().ref().update(updates)
+        .then(function(){
+          showMessage("Payment successful. Software fee Paid.",true);
+          setTimeout(function(){
+            window.location.href="phases.html";
+          },1800);
+        });
+      });
+    },
+
+    onCancel:function(){
+      showMessage("Payment cancelled.",false);
+    },
+
+    onError:function(err){
+      console.error(err);
+      showMessage("Payment failed. Please try again.",false);
     }
+  }).render("#paypalButtons");
+}
+</script>
 
-    // Listen for auth state
-    firebase.auth().onAuthStateChanged(user => {
-      if (!user) {
-        window.location.href = "login.html";
-        return;
-      }
-      currentUser = user;
-    });
-  </script>
+<!-- IMPORTANT: This Client ID must belong to ForexSecretWorld PayPal Live account -->
+<script src="https://www.paypal.com/sdk/js?client-id=ATMbyWh7-xm6nqFl4Biy_WazK0Zacj7fnqTlVvHn5jx7mvOUcaBpqXxMHgcYM1D2nmk1Nva_SZXjtrpn&currency=USD"></script>
 
 </body>
 </html>
