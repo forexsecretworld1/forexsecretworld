@@ -1,71 +1,327 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Request Funds</title><link rel="stylesheet" href="style.css">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forex Secret World - Request Funds</title>
+<link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 <script src="firebase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Poppins,Arial;background:#f4f6fb}.wrap{max-width:1100px;margin:auto;padding:24px 16px 50px}
-h2,p{text-align:center}.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.plan{background:#fff;border:2px solid #eee;border-radius:14px;padding:22px;text-align:center;cursor:pointer}
-.plan.selected{border-color:#ff523b;box-shadow:0 8px 24px #ff523b33}.bal{font-size:30px;font-weight:700}
-.fee{color:#ff523b;font-size:20px;font-weight:700;margin:8px}.box{background:#fff;border-radius:14px;padding:20px;margin-top:20px;text-align:center}
-button{background:#ff523b;color:#fff;border:0;padding:14px 34px;border-radius:8px;font-weight:700;width:100%;max-width:440px;cursor:pointer}
-button:disabled{background:#ccc}.toast{position:fixed;top:20px;right:20px;background:#222;color:#fff;padding:12px 20px;border-radius:8px;display:none}
-</style></head><body>
-<div class="header"><div class="container"><div class="navbar"><div class="logo"><img src="logo2.png" width="155px"></div>
-<nav><ul id="MenuItems"><li><a href="index.html">Home</a></li><li><a href="dashboard.html">Client dashboard</a></li></ul></nav>
-<img src="menue.png" class="menue-icon" onclick="menutoggle()"></div></div></div>
-<div class="wrap"><h2>Choose Your Trading Account</h2>
-<p>Choose account size. After approval, pay only software fee for chosen account.</p>
-<div class="plans" id="plans"></div>
-<div class="box"><div id="selectedText">Select an account above</div>
-<p><label><input type="checkbox" id="terms"> I agree to <a href="terms.html" target="_blank">Terms & Conditions</a></label></p>
-<button id="submitBtn" disabled>Request This Account</button>
-<p>Server after approval: ForexSecretWorld-Live</p></div></div>
+body{font-family:Poppins,Arial,sans-serif;background:#f4f6fb;color:#222}
+.wrap{max-width:1100px;margin:auto;padding:24px 16px 50px}
+.wrap h2{text-align:center;margin-bottom:6px}
+.subtitle{text-align:center;color:#777;margin-bottom:24px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.plan{background:#fff;border:2px solid #eee;border-radius:14px;padding:22px;text-align:center;cursor:pointer;transition:.2s}
+.plan:hover{border-color:#ffb3a3}
+.plan.selected{border-color:#ff523b;box-shadow:0 8px 24px rgba(255,82,59,.18)}
+.plan .bal{font-size:30px;font-weight:700}
+.plan .fee{color:#ff523b;font-size:20px;font-weight:700;margin:8px 0}
+.plan .info{color:#666;line-height:1.8;font-size:14px}
+.box{background:#fff;border-radius:14px;padding:22px;margin-top:20px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+#selectedText{font-size:17px;margin-bottom:16px}
+.terms{margin:16px 0;color:#555}
+.terms a{color:#ff523b}
+.btn{background:#ff523b;color:#fff;border:none;padding:14px 34px;border-radius:8px;font-weight:700;cursor:pointer;width:100%;max-width:440px;font-family:inherit;font-size:16px}
+.btn:disabled{background:#ccc;cursor:not-allowed}
+.note{color:#888;font-size:13px;margin-top:14px;line-height:1.7}
+.toast{position:fixed;top:20px;right:20px;background:#222;color:#fff;padding:12px 20px;border-radius:8px;display:none;z-index:9999}
+.loading{text-align:center;padding:30px;color:#888}
+</style>
+</head>
+<body>
+
 <div class="toast" id="toast"></div>
+
+<div class="header">
+  <div class="container">
+    <div class="navbar">
+      <div class="logo"><img src="logo2.png" width="155px"></div>
+      <nav>
+        <ul id="MenuItems">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="dashboard.html">Client dashboard</a></li>
+          <li><a href="phases.html">View phases</a></li>
+        </ul>
+      </nav>
+      <img src="menue.png" class="menue-icon" onclick="menutoggle()">
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <h2>Choose Your Trading Account</h2>
+  <div class="subtitle">
+    Choose real account size. After admin approval, pay only software fee for chosen account.
+  </div>
+
+  <div id="loadingBox" class="loading">Loading...</div>
+
+  <div id="mainBox" style="display:none">
+    <div class="plans" id="plans"></div>
+
+    <div class="box">
+      <div id="selectedText">Select an account above</div>
+
+      <div class="terms">
+        <label>
+          <input type="checkbox" id="termsCheckbox">
+          I agree to <a href="terms.html" target="_blank">Terms &amp; Conditions</a>
+        </label>
+      </div>
+
+      <button class="btn" id="submitBtn" disabled>Request This Account</button>
+
+      <div class="note">
+        Account type: Real<br>
+        Server after approval: <b>ForexSecretWorld-Live</b><br>
+        Demo account is free from Dashboard, no request needed.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="footer-col-1"><img src="logo2.png"></div>
+      <div class="footer-col-2">
+        <p>Our purpose is to make sure that some traders, those who are lucky become successful.</p>
+      </div>
+    </div>
+  </div>
+  <hr>
+  <p class="copyright">Copyright 1988-2025 : Forex secret world</p>
+</div>
+
 <script>
-var MenuItems=document.getElementById("MenuItems"),menuBtn=document.querySelector(".menue-icon");MenuItems.style.maxHeight="0px";
-function menutoggle(){MenuItems.style.maxHeight=MenuItems.style.maxHeight==="0px"?MenuItems.scrollHeight+"px":"0px"}
-const PLANS=[[500,10,200],[1000,15,100],[2000,20,100],[3000,25,50],[5000,30,50],[7500,35,25],[10000,40,25],[12500,45,25],[15000,50,10],[17500,55,10],[20000,60,10]]
-.map(x=>({balance:x[0],fee:x[1],leverage:x[2]}));
-let selected=null,user=null,profile={};
-plans.innerHTML=PLANS.map((p,i)=>`<div class="plan" id="plan-${i}" onclick="selectPlan(${i})">
-<div class="bal">$${p.balance.toLocaleString()}</div><div class="fee">Software Fee $${p.fee}</div>
-<div>Leverage 1:${p.leverage}<br>Profit split 50/50<br>ForexSecretWorld-Live</div></div>`).join("");
-function selectPlan(i){selected=PLANS[i];document.querySelectorAll(".plan").forEach(e=>e.classList.remove("selected"));
-document.getElementById("plan-"+i).classList.add("selected");
-selectedText.innerHTML=`Selected: <b>$${selected.balance.toLocaleString()}</b> | Fee <b>$${selected.fee}</b> | Leverage <b>1:${selected.leverage}</b>`;update()}
-function update(){submitBtn.disabled=!(selected&&terms.checked&&user)}
-terms.onchange=update;
-function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
-firebase.auth().onAuthStateChanged(async u=>{
- if(!u){location.href="login.html";return}user=u;
- profile=(await firebase.database().ref("users/"+u.uid).once("value")).val()||{};
- const req=await firebase.database().ref("usersRequestingFunds/"+u.uid).once("value");
- if(req.exists()){location.href="status.html";return}
- let key=profile.uid2||(await firebase.database().ref("userInfo/"+u.uid+"/uid2").once("value")).val();
- if(key){const a=(await firebase.database().ref("users/"+key).once("value")).val();
-  if(a&&a.accountNumber&&String(a.accountType||"real").toLowerCase()==="real"){
-   toast("You already have a real account");setTimeout(()=>location.href="dashboard.html",1000);return}
-  await firebase.database().ref("users/"+u.uid).update({uid2:null,tradingAccount:null});
-  await firebase.database().ref("userInfo/"+u.uid+"/uid2").remove();}
- update();
+var MenuItems = document.getElementById("MenuItems");
+var menuBtn = document.querySelector(".menue-icon");
+MenuItems.style.maxHeight = "0px";
+
+function menutoggle() {
+  MenuItems.style.maxHeight =
+    MenuItems.style.maxHeight === "0px" ? MenuItems.scrollHeight + "px" : "0px";
+}
+document.addEventListener("click", function(e) {
+  if (!MenuItems.contains(e.target) && !menuBtn.contains(e.target)) {
+    MenuItems.style.maxHeight = "0px";
+  }
 });
-submitBtn.onclick=async()=>{
- if(!selected||!user)return;submitBtn.disabled=true;submitBtn.textContent="Submitting...";
- try{
-  await firebase.database().ref("usersRequestingFunds/"+user.uid).set({
-   uid:user.uid,fullName:profile.name||profile.fullName||"",name:profile.name||profile.fullName||"",
-   email:profile.email||user.email||"",phone:profile.phone||"",country:profile.country||"",city:profile.city||"",
-   accountType:"real",server:"ForexSecretWorld-Live",
-   requestedBalance:selected.balance,balance:selected.balance,startingBalance:selected.balance,
-   softwareFeeAmount:selected.fee,fee:selected.fee,leverage:selected.leverage,
-   termsAccepted:true,submittedAt:Date.now(),status:"Pending"});
-  toast("Request submitted");setTimeout(()=>location.href="status.html",900);
- }catch(e){console.error(e);toast("Failed, try again");submitBtn.disabled=false;submitBtn.textContent="Request This Account"}
-};
-</script></body></html>
+
+function showToast(message) {
+  var toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+  setTimeout(function() { toast.style.display = "none"; }, 3500);
+}
+
+var PLANS = [
+  { balance: 500,   fee: 10, leverage: 200 },
+  { balance: 1000,  fee: 15, leverage: 100 },
+  { balance: 2000,  fee: 20, leverage: 100 },
+  { balance: 3000,  fee: 25, leverage: 50 },
+  { balance: 5000,  fee: 30, leverage: 50 },
+  { balance: 7500,  fee: 35, leverage: 25 },
+  { balance: 10000, fee: 40, leverage: 25 },
+  { balance: 12500, fee: 45, leverage: 25 },
+  { balance: 15000, fee: 50, leverage: 10 },
+  { balance: 17500, fee: 55, leverage: 10 },
+  { balance: 20000, fee: 60, leverage: 10 }
+];
+
+var currentUser = null;
+var profile = {};
+var selectedPlan = null;
+var submitting = false;
+
+function renderPlans() {
+  var html = "";
+  PLANS.forEach(function(plan, index) {
+    html +=
+      '<div class="plan" id="plan-' + index + '" onclick="selectPlan(' + index + ')">' +
+        '<div class="bal">$' + plan.balance.toLocaleString() + '</div>' +
+        '<div class="fee">Software Fee $' + plan.fee + '</div>' +
+        '<div class="info">' +
+          'Leverage 1:' + plan.leverage + '<br>' +
+          'Profit split 50/50<br>' +
+          'ForexSecretWorld-Live' +
+        '</div>' +
+      '</div>';
+  });
+  document.getElementById("plans").innerHTML = html;
+}
+
+function selectPlan(index) {
+  selectedPlan = PLANS[index];
+
+  var cards = document.querySelectorAll(".plan");
+  cards.forEach(function(card) { card.classList.remove("selected"); });
+  document.getElementById("plan-" + index).classList.add("selected");
+
+  document.getElementById("selectedText").innerHTML =
+    'Selected: <b>$' + selectedPlan.balance.toLocaleString() + '</b>' +
+    ' &nbsp;|&nbsp; Software Fee: <b>$' + selectedPlan.fee + '</b>' +
+    ' &nbsp;|&nbsp; Leverage: <b>1:' + selectedPlan.leverage + '</b>';
+
+  updateButton();
+}
+
+function updateButton() {
+  var agreed = document.getElementById("termsCheckbox").checked;
+  document.getElementById("submitBtn").disabled =
+    !(currentUser && selectedPlan && agreed && !submitting);
+}
+
+document.getElementById("termsCheckbox")
+  .addEventListener("change", updateButton);
+
+firebase.auth().onAuthStateChanged(function(user) {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  currentUser = user;
+
+  firebase.database().ref("users/" + user.uid).once("value")
+  .then(function(snap) {
+    profile = snap.val() || {};
+
+    return firebase.database()
+      .ref("usersRequestingFunds/" + user.uid)
+      .once("value");
+  })
+  .then(function(requestSnap) {
+    if (requestSnap.exists()) {
+      window.location.href = "status.html";
+      return null;
+    }
+
+    var uid2 = profile.uid2 || null;
+
+    if (uid2) return uid2;
+
+    return firebase.database()
+      .ref("userInfo/" + user.uid + "/uid2")
+      .once("value")
+      .then(function(snap) { return snap.val(); });
+  })
+  .then(function(uid2) {
+    if (uid2 === null && document.getElementById("mainBox").style.display === "none") {
+      // No uid2, continue below
+    }
+
+    if (!uid2) {
+      showPage();
+      return;
+    }
+
+    return firebase.database().ref("users/" + uid2).once("value")
+    .then(function(snap) {
+      var account = snap.val();
+
+      if (account && account.accountNumber &&
+          String(account.accountType || "real").toLowerCase() === "real") {
+        showToast("You already have a real trading account");
+        setTimeout(function() {
+          window.location.href = "dashboard.html";
+        }, 1200);
+        return;
+      }
+
+      // Broken / deleted real account link, clean it
+      return firebase.database().ref("users/" + user.uid).update({
+        uid2: null,
+        tradingAccount: null
+      })
+      .then(function() {
+        return firebase.database()
+          .ref("userInfo/" + user.uid + "/uid2")
+          .remove();
+      })
+      .then(function() {
+        showPage();
+      });
+    });
+  })
+  .catch(function(err) {
+    console.error(err);
+    document.getElementById("loadingBox").innerHTML =
+      "Error: " + err.message;
+    showToast("Error: " + err.message);
+  });
+});
+
+function showPage() {
+  document.getElementById("loadingBox").style.display = "none";
+  document.getElementById("mainBox").style.display = "block";
+  renderPlans();
+  updateButton();
+}
+
+document.getElementById("submitBtn")
+.addEventListener("click", function() {
+  if (!currentUser || !selectedPlan || submitting) return;
+
+  if (!document.getElementById("termsCheckbox").checked) {
+    showToast("Please agree to Terms & Conditions");
+    return;
+  }
+
+  submitting = true;
+  var btn = document.getElementById("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting request...";
+
+  var requestData = {
+    uid: currentUser.uid,
+    fullName: profile.name || profile.fullName || "",
+    name: profile.name || profile.fullName || "",
+    email: profile.email || currentUser.email || "",
+    phone: profile.phone || "",
+    country: profile.country || "",
+    city: profile.city || "",
+
+    accountType: "real",
+    server: "ForexSecretWorld-Live",
+
+    requestedBalance: selectedPlan.balance,
+    balance: selectedPlan.balance,
+    startingBalance: selectedPlan.balance,
+
+    softwareFeeAmount: selectedPlan.fee,
+    fee: selectedPlan.fee,
+    leverage: selectedPlan.leverage,
+
+    termsAccepted: true,
+    status: "Pending",
+    submittedAt: Date.now()
+  };
+
+  firebase.database()
+    .ref("usersRequestingFunds/" + currentUser.uid)
+    .set(requestData)
+  .then(function() {
+    showToast("Request submitted successfully");
+    btn.textContent = "Request Submitted";
+    setTimeout(function() {
+      window.location.href = "status.html";
+    }, 1000);
+  })
+  .catch(function(err) {
+    console.error(err);
+    submitting = false;
+    btn.textContent = "Request This Account";
+    updateButton();
+    showToast("Failed to submit: " + err.message);
+  });
+});
+</script>
+</body>
+</html>
