@@ -4,22 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Forex Secret World - Phases</title>
-
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 <script src="firebase.js"></script>
-
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-
 <style>
 *{box-sizing:border-box}
 body{font-family:Poppins,Arial,sans-serif;background:#f4f6fb;margin:0}
 .phases-section{max-width:1100px;margin:auto;padding:30px 18px 50px}
 .phases-section h1{text-align:center;color:#ff523b;margin-bottom:8px}
-.subtitle{text-align:center;color:#666;margin-bottom:24px;line-height:1.7}
+.subtitle{text-align:center;color:#666;margin-bottom:22px;line-height:1.7}
+.tabs{display:flex;background:#fff;border-radius:14px;padding:6px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:18px}
+.tab-btn{flex:1;border:none;background:transparent;padding:15px;border-radius:10px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;color:#666}
+.tab-btn.active-demo{background:#6d5df6;color:#fff}
+.tab-btn.active-real{background:#ff523b;color:#fff}
 .account-summary{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.08);margin-bottom:20px;line-height:1.9}
 .phases-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
 .phase-card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.08);border:3px solid #ddd}
@@ -28,25 +29,20 @@ body{font-family:Poppins,Arial,sans-serif;background:#f4f6fb;margin:0}
 .phase-card.passed{border-color:#2e9e4f}
 .phase-card.locked{opacity:.65}
 .phase-card h2{margin-top:0}
-.phase1-title{color:#ff523b}
-.phase2-title{color:#6d5df6}
+.phase1-title{color:#ff523b}.phase2-title{color:#6d5df6}
 .phase-card p{line-height:1.7;color:#444}
 .progress-wrap{background:#eee;height:16px;border-radius:20px;overflow:hidden;margin:14px 0 8px}
-.progress-bar{height:100%;width:0%;transition:width .4s}
-.progress1{background:#ff523b}
-.progress2{background:#6d5df6}
-.status{font-weight:700}
-.green{color:#1d7a38}.red{color:#ff523b}.purple{color:#6d5df6}.grey{color:#888}
+.progress-bar{height:100%;transition:width .4s}
+.progress1{background:#ff523b}.progress2{background:#6d5df6}
+.status{font-weight:700}.green{color:#1d7a38}.red{color:#ff523b}.purple{color:#6d5df6}.grey{color:#888}
 .btn{display:block;width:100%;border:none;padding:15px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;font-size:16px;margin-top:16px}
-.withdraw-btn{background:#2e9e4f;color:#fff}
-.trade-btn{background:#ff523b;color:#fff}
+.withdraw-btn{background:#2e9e4f;color:#fff}.trade-btn{background:#ff523b;color:#fff}
 .demo-badge{display:inline-block;background:#ece9ff;color:#5b4bc4;padding:5px 12px;border-radius:20px;font-weight:700;font-size:13px}
 .real-badge{display:inline-block;background:#e6f4ea;color:#1d7a38;padding:5px 12px;border-radius:20px;font-weight:700;font-size:13px}
 #messageBox{position:fixed;top:20px;right:20px;padding:15px 20px;border-radius:8px;color:#fff;display:none;z-index:99999}
 .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99998;align-items:center;justify-content:center;padding:20px}
 .modal-box{background:#fff;width:430px;max-width:100%;border-radius:16px;padding:28px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.modal-box h2{color:#ff523b}
-.modal-box p{color:#444;line-height:1.7}
+.modal-box h2{color:#ff523b}.modal-box p{color:#444;line-height:1.7}
 .modal-box button{background:#ff523b;color:#fff;border:none;padding:14px 24px;border-radius:8px;font-weight:700;cursor:pointer;width:100%;font-size:16px}
 </style>
 </head>
@@ -71,20 +67,19 @@ body{font-family:Poppins,Arial,sans-serif;background:#f4f6fb;margin:0}
 <section class="phases-section">
   <h1>Trading Phases</h1>
   <div class="subtitle">
-    Phase 1 is the test phase. Reach 60% profit to pass, no payout.<br>
-    Phase 2 is the profit phase. Reach 50% profit and get your profit split.<br>
-    Demo account can also see and practice phases, but demo has no payout.
+    Phase 1: Reach 60% profit, test phase, no payout.<br>
+    Phase 2: Reach 50% profit, profit split on real account.
   </div>
 
-  <div class="account-summary" id="accountSummary">
-    Loading your account...
+  <div class="tabs">
+    <button id="demoTab" class="tab-btn" onclick="switchTab('demo')">Demo Account</button>
+    <button id="realTab" class="tab-btn" onclick="switchTab('real')">Real Account</button>
   </div>
 
+  <div class="account-summary" id="accountSummary">Loading account...</div>
   <div id="phasesBox">Loading phases...</div>
 
-  <button class="btn trade-btn" onclick="window.location.href='index.html'">
-    Go To Trading
-  </button>
+  <button class="btn trade-btn" onclick="window.location.href='index.html'">Go To Trading</button>
 </section>
 
 <div id="phaseModal" class="modal">
@@ -112,384 +107,309 @@ body{font-family:Poppins,Arial,sans-serif;background:#f4f6fb;margin:0}
 </div>
 
 <script>
-var MenuItems = document.getElementById("MenuItems");
-var menuBtn = document.querySelector(".menue-icon");
-MenuItems.style.maxHeight = "0px";
-
-function menutoggle() {
-  MenuItems.style.maxHeight =
-    MenuItems.style.maxHeight === "0px"
-      ? MenuItems.scrollHeight + "px"
-      : "0px";
+var MenuItems=document.getElementById("MenuItems");
+var menuBtn=document.querySelector(".menue-icon");
+MenuItems.style.maxHeight="0px";
+function menutoggle(){
+  MenuItems.style.maxHeight=MenuItems.style.maxHeight==="0px"
+    ?MenuItems.scrollHeight+"px":"0px";
 }
-
-document.addEventListener("click", function(event) {
-  if (!MenuItems.contains(event.target) && !menuBtn.contains(event.target)) {
-    MenuItems.style.maxHeight = "0px";
-  }
+document.addEventListener("click",function(e){
+  if(!MenuItems.contains(e.target)&&!menuBtn.contains(e.target))
+    MenuItems.style.maxHeight="0px";
 });
 
-function showMessage(message, isSuccess) {
-  var box = document.getElementById("messageBox");
-  box.style.background = isSuccess === false ? "#f44336" : "#4CAF50";
-  box.textContent = message;
-  box.style.display = "block";
-  setTimeout(function() { box.style.display = "none"; }, 4500);
+function showMessage(msg,ok){
+  var b=document.getElementById("messageBox");
+  b.style.background=ok===false?"#f44336":"#4CAF50";
+  b.textContent=msg;b.style.display="block";
+  setTimeout(function(){b.style.display="none"},4500);
+}
+function showPhaseModal(icon,title,text){
+  document.getElementById("modalIcon").textContent=icon;
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalText").innerHTML=text;
+  document.getElementById("phaseModal").style.display="flex";
+}
+function closePhaseModal(){
+  document.getElementById("phaseModal").style.display="none";
 }
 
-function showPhaseModal(icon, title, text) {
-  document.getElementById("modalIcon").textContent = icon;
-  document.getElementById("modalTitle").textContent = title;
-  document.getElementById("modalText").innerHTML = text;
-  document.getElementById("phaseModal").style.display = "flex";
-}
+var PHASE_1_TARGET_PERCENT=60;
+var PHASE_2_TARGET_PERCENT=50;
+var PROFIT_SPLIT_USER_PERCENT=50;
 
-function closePhaseModal() {
-  document.getElementById("phaseModal").style.display = "none";
-}
+var currentUser=null;
+var activeTab="demo";
+var demoUid=null, realUid2=null;
+var demoAccount=null, realAccount=null;
+var checkingPhase=false;
 
-// ================= PHASE SETTINGS =================
-var PHASE_1_TARGET_PERCENT = 60;
-var PHASE_2_TARGET_PERCENT = 50;
-var PROFIT_SPLIT_USER_PERCENT = 50;
-
-var currentUser = null;
-var accountUid = null; // demo uid OR real uid2
-var currentAccount = null;
-var checkingPhase = false;
-
-function money(n) {
-  return "$" + Number(n || 0).toLocaleString(undefined, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+function money(n){
+  return "$"+Number(n||0).toLocaleString(undefined,{
+    minimumFractionDigits:2,maximumFractionDigits:2
   });
 }
 
-function isDemoAccount(account) {
-  return String(account.accountType || "").toLowerCase() === "demo";
+function switchTab(tab){
+  activeTab=tab;
+  document.getElementById("demoTab").className=
+    "tab-btn"+(tab==="demo"?" active-demo":"");
+  document.getElementById("realTab").className=
+    "tab-btn"+(tab==="real"?" active-real":"");
+  renderActiveTab();
 }
 
-function getAccountSize(account) {
-  return Number(
-    account.startingBalance ||
-    account.requestedBalance ||
-    account.accountSize ||
-    account.demoBalance ||
-    account.balance ||
-    10000
-  );
-}
-
-function getCurrentPhase(account) {
-  var phase = Number(account.phase || 1);
-  if (phase < 1) phase = 1;
-  if (phase > 2) phase = 2;
-  return phase;
-}
-
-function getPhaseInfo(account) {
-  var accountSize = getAccountSize(account);
-  var balance = Number(account.balance || accountSize);
-  var phase = getCurrentPhase(account);
-  var demo = isDemoAccount(account);
-
-  var targetPercent = phase === 1
-    ? PHASE_1_TARGET_PERCENT
-    : PHASE_2_TARGET_PERCENT;
-
-  var targetProfit = accountSize * targetPercent / 100;
-  var targetBalance = accountSize + targetProfit;
-  var currentProfit = Math.max(0, balance - accountSize);
-  var remainingProfit = Math.max(0, targetProfit - currentProfit);
-
-  var progress = targetProfit > 0
-    ? Math.min(100, currentProfit / targetProfit * 100)
-    : 0;
-
-  var userPayout = (!demo && phase === 2)
-    ? targetProfit * PROFIT_SPLIT_USER_PERCENT / 100
-    : 0;
-
-  var companyProfit = (!demo && phase === 2)
-    ? targetProfit - userPayout
-    : 0;
+function normalizeDemo(profile){
+  profile=profile||{};
+  // Demo data may be saved directly or inside demoAccount
+  var demo=profile.demoAccount||profile.demo||profile;
 
   return {
-    isDemo: demo,
-    phase: phase,
-    accountSize: accountSize,
-    balance: balance,
-    targetPercent: targetPercent,
-    targetProfit: targetProfit,
-    targetBalance: targetBalance,
-    currentProfit: currentProfit,
-    remainingProfit: remainingProfit,
-    progress: progress,
-    passed: balance >= targetBalance,
-    userPayout: userPayout,
-    companyProfit: companyProfit
+    accountType:"demo",
+    accountNumber:demo.demoAccountNumber||demo.accountNumber||profile.demoAccountNumber||"DEMO",
+    startingBalance:Number(demo.demoStartingBalance||demo.startingBalance||10000),
+    balance:Number(demo.demoBalance||demo.balance||demo.demoStartingBalance||demo.startingBalance||10000),
+    leverage:demo.leverage||100,
+    phase:Number(demo.demoPhase||demo.phase||1),
+    phase1Passed:!!(demo.demoPhase1Passed||demo.phase1Passed),
+    phase2Passed:!!(demo.demoPhase2Passed||demo.phase2Passed),
+    appFee:"Free Demo",
+    withdrawableProfit:0
   };
 }
 
-function renderPhases(account) {
-  var info = getPhaseInfo(account);
+function getInfo(account,isDemo){
+  var size=Number(account.startingBalance||account.requestedBalance||account.accountSize||account.balance||10000);
+  var balance=Number(account.balance||size);
+  var phase=Number(account.phase||1);
+  if(phase<1)phase=1; if(phase>2)phase=2;
 
-  var phase1Profit = info.accountSize * PHASE_1_TARGET_PERCENT / 100;
-  var phase1Balance = info.accountSize + phase1Profit;
+  var percent=phase===1?PHASE_1_TARGET_PERCENT:PHASE_2_TARGET_PERCENT;
+  var targetProfit=size*percent/100;
+  var targetBalance=size+targetProfit;
+  var currentProfit=Math.max(0,balance-size);
+  var remaining=Math.max(0,targetProfit-currentProfit);
+  var progress=targetProfit?Math.min(100,currentProfit/targetProfit*100):0;
+  var payout=(!isDemo&&phase===2)?targetProfit*PROFIT_SPLIT_USER_PERCENT/100:0;
 
-  var phase2Profit = info.accountSize * PHASE_2_TARGET_PERCENT / 100;
-  var phase2Balance = info.accountSize + phase2Profit;
-
-  var userPayout = info.isDemo
-    ? 0
-    : phase2Profit * PROFIT_SPLIT_USER_PERCENT / 100;
-
-  var companyProfit = info.isDemo
-    ? 0
-    : phase2Profit - userPayout;
-
-  document.getElementById("accountSummary").innerHTML =
-    (info.isDemo
-      ? '<span class="demo-badge">DEMO ACCOUNT</span>'
-      : '<span class="real-badge">REAL ACCOUNT</span>') + "<br><br>" +
-    "<b>Account:</b> " + money(info.accountSize) + "<br>" +
-    "<b>Login ID:</b> " + (account.accountNumber || account.loginId || "-") + "<br>" +
-    "<b>Server:</b> ForexSecretWorld-" + (info.isDemo ? "Demo" : "Live") + "<br>" +
-    "<b>Leverage:</b> 1:" + (account.leverage || 100) + "<br>" +
-    "<b>Current Balance:</b> " + money(info.balance) + "<br>" +
-    "<b>Current Phase:</b> Phase " + info.phase + "<br>" +
-    "<b>Software Fee:</b> " +
-      (info.isDemo ? "Free Demo" : (account.appFee || "Unpaid")) + "<br>" +
-    "<b>Withdrawable Profit:</b> " +
-      (info.isDemo
-        ? "$0.00 Demo - No Payout"
-        : money(account.withdrawableProfit || 0));
-
-  var phase1Status, phase1Class;
-  if (info.phase === 2 || account.phase1Passed) {
-    phase1Status = '<span class="status green">Passed ✅</span>';
-    phase1Class = "passed";
-  } else {
-    phase1Status = '<span class="status red">In Progress</span>';
-    phase1Class = "active1";
-  }
-
-  var phase2Status, phase2Class;
-  if (account.phase2Passed) {
-    phase2Status = info.isDemo
-      ? '<span class="status green">Passed ✅ Demo Complete</span>'
-      : '<span class="status green">Passed ✅ Payout Ready</span>';
-    phase2Class = "passed";
-  } else if (info.phase === 2) {
-    phase2Status = '<span class="status purple">In Progress</span>';
-    phase2Class = "active2";
-  } else {
-    phase2Status = '<span class="status grey">Locked 🔒 Pass Phase 1 first</span>';
-    phase2Class = "locked";
-  }
-
-  document.getElementById("phasesBox").innerHTML =
-    '<div class="phases-grid">' +
-
-      '<div class="phase-card ' + phase1Class + '">' +
-        '<h2 class="phase1-title">Phase 1 - Test Phase</h2>' +
-        '<p><b>Target:</b> Reach 60% of your account</p>' +
-        '<p><b>Account Size:</b> ' + money(info.accountSize) + '</p>' +
-        '<p><b>Profit Needed:</b> ' + money(phase1Profit) + '</p>' +
-        '<p><b>Target Balance:</b> ' + money(phase1Balance) + '</p>' +
-        '<p><b>Payout:</b> No payout</p>' +
-        '<p><b>Status:</b> ' + phase1Status + '</p>' +
-        (info.phase === 1
-          ? '<div class="progress-wrap">' +
-              '<div class="progress-bar progress1" style="width:' + info.progress + '%"></div>' +
-            '</div>' +
-            '<p><b>' + info.progress.toFixed(1) + '% complete</b><br>' +
-            'Current Profit: <b>' + money(info.currentProfit) + '</b><br>' +
-            'Remaining Profit: <b>' + money(info.remainingProfit) + '</b></p>'
-          : '<p>Phase 1 completed. You are now in Phase 2.</p>') +
-      '</div>' +
-
-      '<div class="phase-card ' + phase2Class + '">' +
-        '<h2 class="phase2-title">Phase 2 - Profit Phase</h2>' +
-        '<p><b>Target:</b> Reach 50% of your account</p>' +
-        '<p><b>Account Size:</b> ' + money(info.accountSize) + '</p>' +
-        '<p><b>Profit Needed:</b> ' + money(phase2Profit) + '</p>' +
-        '<p><b>Target Balance:</b> ' + money(phase2Balance) + '</p>' +
-        (info.isDemo
-          ? '<p><b>Profit Split:</b> Demo practice only</p>' +
-            '<p><b>Your Payout:</b> $0.00 Demo</p>'
-          : '<p><b>Profit Split:</b> ' + PROFIT_SPLIT_USER_PERCENT + '% to you / ' +
-              (100 - PROFIT_SPLIT_USER_PERCENT) + '% to company</p>' +
-            '<p><b>Your Payout:</b> ' + money(userPayout) + '</p>' +
-            '<p><b>Company Profit:</b> ' + money(companyProfit) + '</p>') +
-        '<p><b>Status:</b> ' + phase2Status + '</p>' +
-        (info.phase === 2 && !account.phase2Passed
-          ? '<div class="progress-wrap">' +
-              '<div class="progress-bar progress2" style="width:' + info.progress + '%"></div>' +
-            '</div>' +
-            '<p><b>' + info.progress.toFixed(1) + '% complete</b><br>' +
-            'Current Profit: <b>' + money(info.currentProfit) + '</b><br>' +
-            'Remaining Profit: <b>' + money(info.remainingProfit) + '</b></p>'
-          : account.phase2Passed
-            ? info.isDemo
-              ? '<p>Demo phases completed. Request a real account to earn real profit.</p>' +
-                '<button class="btn withdraw-btn" onclick="window.location.href=\'dashboard.html\'">' +
-                'Request Real Account</button>'
-              : '<p>Your withdrawable profit is <b>' +
-                money(account.withdrawableProfit || userPayout) + '</b>.</p>' +
-                '<button class="btn withdraw-btn" onclick="window.location.href=\'withdraw.html\'">' +
-                'Withdraw Profit</button>'
-            : '<p>Pass Phase 1 to unlock Phase 2.</p>') +
-      '</div>' +
-
-    '</div>';
+  return{
+    isDemo:isDemo,size:size,balance:balance,phase:phase,
+    percent:percent,targetProfit:targetProfit,targetBalance:targetBalance,
+    currentProfit:currentProfit,remaining:remaining,progress:progress,
+    passed:balance>=targetBalance,payout:payout,
+    company:targetProfit-payout
+  };
 }
 
-function checkPhaseCompletion(uid, account) {
-  if (checkingPhase) return;
+function renderAccount(account,isDemo){
+  var info=getInfo(account,isDemo);
+  var p1Profit=info.size*0.60, p1Balance=info.size+p1Profit;
+  var p2Profit=info.size*0.50, p2Balance=info.size+p2Profit;
+  var payout=isDemo?0:p2Profit*PROFIT_SPLIT_USER_PERCENT/100;
+  var company=isDemo?0:p2Profit-payout;
 
-  var info = getPhaseInfo(account);
-  if (!info.passed) return;
+  document.getElementById("accountSummary").innerHTML=
+    (isDemo?'<span class="demo-badge">DEMO ACCOUNT</span>'
+           :'<span class="real-badge">REAL ACCOUNT</span>')+"<br><br>"+
+    "<b>Account:</b> "+money(info.size)+"<br>"+
+    "<b>Login ID:</b> "+(account.accountNumber||"-")+"<br>"+
+    "<b>Server:</b> ForexSecretWorld-"+(isDemo?"Demo":"Live")+"<br>"+
+    "<b>Leverage:</b> 1:"+(account.leverage||100)+"<br>"+
+    "<b>Current Balance:</b> "+money(info.balance)+"<br>"+
+    "<b>Current Phase:</b> Phase "+info.phase+"<br>"+
+    "<b>Software Fee:</b> "+(isDemo?"Free Demo":(account.appFee||"Unpaid"))+"<br>"+
+    "<b>Withdrawable Profit:</b> "+
+      (isDemo?"$0.00 Demo - No Payout":money(account.withdrawableProfit||0));
 
-  // PHASE 1 PASSED: demo and real both move to Phase 2
-  if (info.phase === 1 && !account.phase1Passed) {
-    checkingPhase = true;
+  var p1Status=(info.phase===2||account.phase1Passed)
+    ?'<span class="status green">Passed ✅</span>'
+    :'<span class="status red">In Progress</span>';
+  var p1Class=(info.phase===2||account.phase1Passed)?"passed":"active1";
 
-    firebase.database().ref("users/" + uid).update({
-      phase: 2,
-      phase1Passed: true,
-      phase1PassedAt: Date.now(),
-      balance: info.accountSize,
-      withdrawableProfit: 0,
-      companyProfit: 0,
-      totalProfit: 0,
-      days: 0,
-      startTime: 0,
-      positions: [],
-      pendingOrders: []
-    }).then(function() {
-      checkingPhase = false;
-      showPhaseModal(
-        "🎉",
-        "Phase 1 Passed!",
-        "You reached <b>60% profit</b>.<br>" +
-        "Phase 1 is a test phase, so there is <b>no payout</b>.<br><br>" +
-        "Phase 2 has started. Reach <b>50% profit</b>" +
-        (info.isDemo ? " to complete demo phases." : " to get your profit split.")
-      );
-    }).catch(function(err) {
-      checkingPhase = false;
-      showMessage("Error: " + err.message, false);
-    });
+  var p2Status,p2Class;
+  if(account.phase2Passed){
+    p2Status=isDemo
+      ?'<span class="status green">Passed ✅ Demo Complete</span>'
+      :'<span class="status green">Passed ✅ Payout Ready</span>';
+    p2Class="passed";
+  }else if(info.phase===2){
+    p2Status='<span class="status purple">In Progress</span>';
+    p2Class="active2";
+  }else{
+    p2Status='<span class="status grey">Locked 🔒 Pass Phase 1 first</span>';
+    p2Class="locked";
+  }
 
+  document.getElementById("phasesBox").innerHTML=
+  '<div class="phases-grid">'+
+
+    '<div class="phase-card '+p1Class+'">'+
+      '<h2 class="phase1-title">Phase 1 - Test Phase</h2>'+
+      '<p><b>Target:</b> Reach 60% of your account</p>'+
+      '<p><b>Account Size:</b> '+money(info.size)+'</p>'+
+      '<p><b>Profit Needed:</b> '+money(p1Profit)+'</p>'+
+      '<p><b>Target Balance:</b> '+money(p1Balance)+'</p>'+
+      '<p><b>Payout:</b> No payout</p>'+
+      '<p><b>Status:</b> '+p1Status+'</p>'+
+      (info.phase===1
+        ?'<div class="progress-wrap"><div class="progress-bar progress1" style="width:'+info.progress+'%"></div></div>'+
+         '<p><b>'+info.progress.toFixed(1)+'% complete</b><br>'+
+         'Current Profit: <b>'+money(info.currentProfit)+'</b><br>'+
+         'Remaining Profit: <b>'+money(info.remaining)+'</b></p>'
+        :'<p>Phase 1 completed. You are now in Phase 2.</p>')+
+    '</div>'+
+
+    '<div class="phase-card '+p2Class+'">'+
+      '<h2 class="phase2-title">Phase 2 - Profit Phase</h2>'+
+      '<p><b>Target:</b> Reach 50% of your account</p>'+
+      '<p><b>Account Size:</b> '+money(info.size)+'</p>'+
+      '<p><b>Profit Needed:</b> '+money(p2Profit)+'</p>'+
+      '<p><b>Target Balance:</b> '+money(p2Balance)+'</p>'+
+      (isDemo
+        ?'<p><b>Profit Split:</b> Demo practice only</p><p><b>Your Payout:</b> $0.00 Demo</p>'
+        :'<p><b>Profit Split:</b> '+PROFIT_SPLIT_USER_PERCENT+'% to you / '+(100-PROFIT_SPLIT_USER_PERCENT)+'% to company</p>'+
+         '<p><b>Your Payout:</b> '+money(payout)+'</p>'+
+         '<p><b>Company Profit:</b> '+money(company)+'</p>')+
+      '<p><b>Status:</b> '+p2Status+'</p>'+
+      (info.phase===2&&!account.phase2Passed
+        ?'<div class="progress-wrap"><div class="progress-bar progress2" style="width:'+info.progress+'%"></div></div>'+
+         '<p><b>'+info.progress.toFixed(1)+'% complete</b><br>'+
+         'Current Profit: <b>'+money(info.currentProfit)+'</b><br>'+
+         'Remaining Profit: <b>'+money(info.remaining)+'</b></p>'
+        :account.phase2Passed
+          ?isDemo
+            ?'<p>Demo phases completed. Request a real account to earn real profit.</p>'+
+             '<button class="btn withdraw-btn" onclick="window.location.href=\'dashboard.html\'">Request Real Account</button>'
+            :'<p>Your withdrawable profit is <b>'+money(account.withdrawableProfit||payout)+'</b>.</p>'+
+             '<button class="btn withdraw-btn" onclick="window.location.href=\'withdraw.html\'">Withdraw Profit</button>'
+          :'<p>Pass Phase 1 to unlock Phase 2.</p>')+
+    '</div>'+
+
+  '</div>';
+
+  checkPhase(isDemo?demoUid:realUid2,account,isDemo,info);
+}
+
+function renderActiveTab(){
+  if(activeTab==="demo"){
+    if(!demoAccount){
+      document.getElementById("accountSummary").innerHTML="Loading demo account...";
+      document.getElementById("phasesBox").innerHTML="";
+      return;
+    }
+    renderAccount(demoAccount,true);
     return;
   }
 
-  // PHASE 2 PASSED
-  if (info.phase === 2 && !account.phase2Passed) {
-    checkingPhase = true;
+  // REAL TAB
+  if(!realUid2||!realAccount){
+    document.getElementById("accountSummary").innerHTML=
+      '<span class="real-badge">REAL ACCOUNT</span><br><br>'+
+      "<b>No real account yet.</b><br>Request funds to get a real account.";
+    document.getElementById("phasesBox").innerHTML=
+      '<button class="btn trade-btn" onclick="window.location.href=\'dashboard.html\'">Request Real Account</button>';
+    return;
+  }
 
-    firebase.database().ref("users/" + uid).update({
-      phase: 2,
-      phase2Passed: true,
-      phase2PassedAt: Date.now(),
-      withdrawableProfit: info.isDemo ? 0 : info.userPayout,
-      companyProfit: info.isDemo ? 0 : info.companyProfit,
-      totalProfit: info.targetProfit
-    }).then(function() {
-      checkingPhase = false;
+  if(realAccount.appFee!=="Paid"){
+    document.getElementById("accountSummary").innerHTML=
+      '<span class="real-badge">REAL ACCOUNT</span><br><br>'+
+      "<b>Software fee unpaid.</b><br>Pay software fee to start Phase 1.";
+    document.getElementById("phasesBox").innerHTML=
+      '<button class="btn trade-btn" onclick="window.location.href=\'pay.html\'">Pay Software Fee</button>';
+    return;
+  }
 
-      if (info.isDemo) {
-        showPhaseModal(
-          "🏆",
-          "Demo Phase 2 Passed!",
-          "You reached <b>50% profit</b> on demo.<br><br>" +
-          "Demo has no payout. Request a real account to earn real profit."
-        );
-      } else {
-        showPhaseModal(
-          "🏆",
-          "Phase 2 Passed!",
-          "You reached <b>50% profit</b>: <b>" + money(info.targetProfit) + "</b>.<br><br>" +
-          "Your profit split is <b>" + money(info.userPayout) + "</b>.<br>" +
-          "You can now withdraw your profit."
-        );
-      }
-    }).catch(function(err) {
-      checkingPhase = false;
-      showMessage("Error: " + err.message, false);
+  renderAccount(realAccount,false);
+}
+
+function checkPhase(uid,account,isDemo,info){
+  if(checkingPhase||!uid||!info.passed)return;
+
+  if(info.phase===1&&!account.phase1Passed){
+    checkingPhase=true;
+    var data=isDemo?{
+      demoPhase:2,demoPhase1Passed:true,demoBalance:info.size,
+      phase:2,phase1Passed:true
+    }:{
+      phase:2,phase1Passed:true,phase1PassedAt:Date.now(),
+      balance:info.size,withdrawableProfit:0,companyProfit:0,
+      totalProfit:0,days:0,startTime:0,positions:[],pendingOrders:[]
+    };
+
+    firebase.database().ref("users/"+uid).update(data).then(function(){
+      checkingPhase=false;
+      showPhaseModal("🎉","Phase 1 Passed!",
+        "You reached <b>60% profit</b>.<br>No payout for Phase 1.<br><br>"+
+        "Phase 2 started. Reach <b>50% profit</b>"+
+        (isDemo?" to complete demo.":" to get profit split."));
+    }).catch(function(e){
+      checkingPhase=false;showMessage("Error: "+e.message,false);
+    });
+    return;
+  }
+
+  if(info.phase===2&&!account.phase2Passed){
+    checkingPhase=true;
+    var data2=isDemo?{
+      demoPhase2Passed:true,phase2Passed:true,withdrawableProfit:0
+    }:{
+      phase2Passed:true,phase2PassedAt:Date.now(),
+      withdrawableProfit:info.payout,companyProfit:info.company,
+      totalProfit:info.targetProfit
+    };
+
+    firebase.database().ref("users/"+uid).update(data2).then(function(){
+      checkingPhase=false;
+      showPhaseModal("🏆",
+        isDemo?"Demo Phase 2 Passed!":"Phase 2 Passed!",
+        isDemo
+          ?"You reached <b>50% profit</b> on demo.<br>Demo has no payout."
+          :"You reached <b>50% profit</b>: <b>"+money(info.targetProfit)+"</b>.<br>"+
+           "Your profit split is <b>"+money(info.payout)+"</b>.");
+    }).catch(function(e){
+      checkingPhase=false;showMessage("Error: "+e.message,false);
     });
   }
 }
 
-function listenToAccount(uid) {
-  accountUid = uid;
+firebase.auth().onAuthStateChanged(function(user){
+  if(!user){window.location.href="login.html";return;}
+  currentUser=user;
+  demoUid=user.uid;
 
-  firebase.database().ref("users/" + uid).on("value", function(snap) {
-    currentAccount = snap.val();
+  // Demo account = user profile
+  firebase.database().ref("users/"+user.uid).on("value",function(snap){
+    var profile=snap.val()||{};
+    demoAccount=normalizeDemo(profile);
 
-    if (!currentAccount) {
-      document.getElementById("accountSummary").innerHTML =
-        "<b>Account not found.</b><br>Contact admin.";
-      document.getElementById("phasesBox").innerHTML = "";
-      return;
+    if(profile.uid2&&profile.uid2!==realUid2){
+      realUid2=profile.uid2;
+      listenReal();
     }
+    renderActiveTab();
+  });
 
-    var demo = isDemoAccount(currentAccount);
-
-    // Real account must pay software fee first
-    // Demo account sees phases free
-    if (!demo && currentAccount.appFee !== "Paid") {
-      document.getElementById("accountSummary").innerHTML =
-        '<span class="real-badge">REAL ACCOUNT</span><br><br>' +
-        "<b>Software fee unpaid.</b><br>Pay software fee to start Phase 1.";
-      document.getElementById("phasesBox").innerHTML =
-        '<button class="btn trade-btn" onclick="window.location.href=\'pay.html\'">' +
-        'Pay Software Fee</button>';
-      return;
+  // Real account uid2 from userInfo if not in profile
+  firebase.database().ref("userInfo/"+user.uid+"/uid2").once("value")
+  .then(function(snap){
+    if(snap.val()&&snap.val()!==realUid2){
+      realUid2=snap.val();
+      listenReal();
     }
+  });
 
-    renderPhases(currentAccount);
-    checkPhaseCompletion(accountUid, currentAccount);
+  switchTab("demo");
+});
+
+function listenReal(){
+  if(!realUid2)return;
+  firebase.database().ref("users/"+realUid2).on("value",function(snap){
+    realAccount=snap.val();
+    if(activeTab==="real")renderActiveTab();
   });
 }
-
-firebase.auth().onAuthStateChanged(function(user) {
-  if (!user) {
-    window.location.href = "login.html";
-    return;
-  }
-
-  currentUser = user;
-
-  firebase.database().ref("users/" + user.uid).once("value")
-    .then(function(snap) {
-      var profile = snap.val() || {};
-
-      // If user has real account uid2, show real phases
-      if (profile.uid2) return profile.uid2;
-
-      // Otherwise check userInfo uid2
-      return firebase.database()
-        .ref("userInfo/" + user.uid + "/uid2")
-        .once("value")
-        .then(function(s) {
-          return s.val();
-        })
-        .then(function(uid2) {
-          // No real account = show demo phases from user profile
-          return uid2 || user.uid;
-        });
-    })
-    .then(function(uid) {
-      listenToAccount(uid);
-    })
-    .catch(function(err) {
-      console.error(err);
-      showMessage("Error: " + err.message, false);
-    });
-});
 </script>
-
 </body>
 </html>
