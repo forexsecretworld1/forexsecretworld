@@ -15,9 +15,6 @@
 .payment-section{padding:15px;margin:20px;text-align:center;font-family:Poppins,sans-serif}
 .payment-section h2{color:#ff523b;margin-bottom:14px}
 .account-box{background:#fff3f0;border:1px solid #ffd0c7;border-radius:12px;padding:18px;max-width:460px;margin:0 auto 22px;line-height:1.9}
-.payment-buttons{display:flex;flex-direction:column;gap:15px;max-width:360px;margin:0 auto}
-.payment-btn{padding:15px 30px;border:none;border-radius:5px;font-size:16px;font-weight:600;cursor:pointer;width:100%;font-family:Poppins,sans-serif}
-.payWithMainBalance{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
 #paypalButtons{max-width:360px;margin:0 auto}
 #messageBox{position:fixed;top:20px;right:20px;padding:15px 20px;border-radius:5px;color:#fff;display:none;z-index:9999}
 .note{color:#888;font-size:13px;max-width:460px;margin:16px auto;line-height:1.7}
@@ -45,11 +42,10 @@
 
   <div class="account-box" id="accountBox">Loading your real account...</div>
 
-  
   <div id="paypalButtons"></div>
 
   <div class="note">
-    PayPal payment goes to the PayPal business account that owns the Client ID below.
+    Pay with PayPal, Debit Card or Credit Card.
     After payment, software fee becomes Paid automatically.
   </div>
 </section>
@@ -120,7 +116,6 @@ function loadRealAccount(){
   .then(function(snap){
     profile=snap.val()||{};
     realUid2=profile.uid2||null;
-
     if(realUid2)return realUid2;
 
     return firebase.database()
@@ -189,7 +184,6 @@ function loadRealAccount(){
       return;
     }
 
-    document.getElementById("mainButtons").style.display="flex";
     renderPayPal();
   })
   .catch(function(err){
@@ -292,7 +286,7 @@ function renderPayPal(){
 }
 </script>
 
-<!-- IMPORTANT: This Client ID must belong to ForexSecretWorld PayPal Live account -->
+<!-- This Client ID must belong to ForexSecretWorld PayPal Live account -->
 <script src="https://www.paypal.com/sdk/js?client-id=ATMbyWh7-xm6nqFl4Biy_WazK0Zacj7fnqTlVvHn5jx7mvOUcaBpqXxMHgcYM1D2nmk1Nva_SZXjtrpn&currency=USD"></script>
 
 </body>
