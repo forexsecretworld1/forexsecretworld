@@ -1,390 +1,117 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Forex Secret World - Phases</title>
-<link rel="stylesheet" href="style.css">
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phases</title><link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 <script src="firebase.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Poppins,Arial,sans-serif;background:#f4f6fb;color:#222}
-.phases-wrap{max-width:1050px;margin:auto;padding:22px 16px 50px}
-.phases-wrap h1{margin:0 0 4px}
-.muted{color:#777}
-.account-card{background:linear-gradient(135deg,#ff523b,#ff7a59);color:#fff;border-radius:16px;padding:22px;margin:18px 0}
-.account-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
-.account-grid small{opacity:.9;font-weight:600}
-.account-grid b{display:block;font-size:21px;margin-top:3px}
-.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
-.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 3px 14px rgba(0,0,0,.06)}
-.card small{color:#888;font-weight:700}
-.card b{display:block;font-size:24px;margin-top:4px}
-.card .green{color:#2e9e4f}.card .orange{color:#ff523b}
-.startEnd-buttons{display:flex;gap:12px;justify-content:center;margin:20px 0;flex-wrap:wrap}
-.startEnd-btn{border:none;padding:14px 42px;border-radius:9px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;color:#fff}
-.startEnd-btn.start{background:#2e9e4f}
-.startEnd-btn.end{background:#d32f2f}
-.startEnd-btn:disabled{background:#bbb;cursor:not-allowed}
-.table-card{background:#fff;border-radius:14px;padding:8px 18px 18px;box-shadow:0 3px 14px rgba(0,0,0,.06);overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:680px}
-th,td{padding:14px 12px;border-bottom:1px solid #eee;text-align:left}
-th{background:#fff3f0;color:#c63a26}
-tr.passed{background:#eefaf1}
-tr.current{background:#fff7e8}
-.badge{padding:4px 12px;border-radius:14px;font-size:13px;font-weight:700;white-space:nowrap}
-.badge.passed{background:#e3f6e8;color:#1d7a38}
-.badge.current{background:#fff0c9;color:#8a6100}
-.badge.locked{background:#eee;color:#777}
-.progress{height:10px;background:#eee;border-radius:8px;overflow:hidden;margin-top:6px;min-width:130px}
-.progress div{height:100%;background:linear-gradient(90deg,#ff523b,#ff9a3d)}
-.toast{position:fixed;top:20px;right:20px;background:#222;color:#fff;padding:13px 20px;border-radius:8px;display:none;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.25)}
-.empty{background:#fff;border-radius:14px;padding:38px 18px;text-align:center;color:#777}
-.btn{background:#ff523b;color:#fff;border:none;padding:12px 22px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit}
-</style>
-</head>
-<body>
-
-<div class="header"><div class="container"><div class="navbar">
-<div class="logo"><img src="logo2.png" width="155px"></div>
-<nav><ul id="MenuItems">
-<li><a href="index.html">Home</a></li>
-<li><a href="dashboard.html">Back</a></li>
-</ul></nav>
-<img src="menue.png" class="menue-icon" onclick="menutoggle()">
-</div></div></div>
-
-<div class="phases-wrap">
-  <h1>Trading Phases</h1>
-  <div class="muted" id="phaseSubtitle">Loading your account...</div>
-
-  <div id="content" style="display:none">
-    <div class="account-card">
-      <div class="account-grid">
-        <div><small>LOGIN ID</small><b id="loginId">-</b></div>
-        <div><small>SERVER</small><b id="serverName">-</b></div>
-        <div><small>ACCOUNT SIZE</small><b id="accountSize">$0</b></div>
-        <div><small>LEVERAGE</small><b id="leverage">1:100</b></div>
-        <div><small>SOFTWARE FEE</small><b id="feeStatus">Unpaid</b></div>
-      </div>
-    </div>
-
-    <div class="summary">
-      <div class="card"><small>CURRENT BALANCE</small><b id="balanceDisplay">$0.00</b></div>
-      <div class="card"><small>WITHDRAWABLE PROFIT (50%)</small><b class="green" id="withdrawableDisplay">$0.00</b></div>
-      <div class="card"><small>COMPANY PROFIT (50%)</small><b id="companyDisplay">$0.00</b></div>
-      <div class="card"><small>TOTAL PROFIT</small><b class="orange" id="totalDisplay">$0.00</b></div>
-      <div class="card"><small>DAYS</small><b id="daysDisplay">0</b></div>
-      <div class="card"><small>CURRENT PHASE</small><b id="currentPhaseDisplay">Phase 1</b></div>
-    </div>
-
-    <div class="startEnd-buttons">
-      <button type="button" class="startEnd-btn start" id="startBtn">START</button>
-      <button type="button" class="startEnd-btn end" id="endBtn">End</button>
-    </div>
-
-    <div class="table-card">
-      <table>
-        <thead>
-          <tr>
-            <th>Phase</th>
-            <th>Balance Target</th>
-            <th>Profit Needed</th>
-            <th>Days</th>
-            <th>Progress</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="phasesTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div id="emptyBox" class="empty" style="display:none">
-    <h3>No trading account yet</h3>
-    <p>Request funds and choose your account size first.</p>
-    <button class="btn" onclick="location.href='request_funds.html'">Request Funds</button>
-  </div>
-</div>
-
-<div class="footer"><div class="container"><div class="row">
-<div class="footer-col-1"><img src="logo2.png"></div>
-<div class="footer-col-2"><p>Our purpose is to make sure that some traders, those who are lucky become successful.</p></div>
-</div></div><hr><p class="copyright">Copyright 1988-2025 : Forex secret world</p></div>
-
-<div class="toast" id="toast"></div>
-
+body{font-family:Poppins,Arial;background:#f4f6fb}.wrap{max-width:1100px;margin:auto;padding:22px 16px 50px}
+.tabs{display:flex;gap:8px;margin-top:20px}.tab{padding:12px 24px;background:#fff;border:1px solid #ffd0c7;border-bottom:0;border-radius:12px 12px 0 0;cursor:pointer;font-weight:700}
+.tab.active{background:#ff523b;color:#fff}.panel{background:#fff;border-radius:0 14px 14px 14px;padding:22px;box-shadow:0 4px 20px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.detail{background:#f8f9fc;border:1px solid #eee;border-radius:12px;padding:16px}.detail small{color:#888;font-weight:700}
+.detail b{display:block;font-size:19px;margin-top:4px}.btn{background:#ff523b;color:#fff;border:0;padding:13px 24px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn.green{background:#2e9e4f}.btn.blue{background:#1e88e5}.btn.dark{background:#222}.btn:disabled{background:#bbb}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.badge{padding:4px 12px;border-radius:14px;font-size:13px;font-weight:700}
+.paid,.free,.done{background:#e3f6e8;color:#1d7a38}.unpaid{background:#fde5e5;color:#c62828}.current{background:#fff4d6;color:#9a7400}.locked{background:#eee;color:#777}
+.phase{border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:12px}.phase.current-card{border-color:#ff523b}
+.phase.done-card{border-color:#bfe6c9;background:#f6fff8}.top{display:flex;justify-content:space-between;flex-wrap:wrap}
+.progress{height:12px;background:#eee;border-radius:10px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#ff523b,#ff7a59)}
+.empty{text-align:center;padding:36px;color:#888}.toast{position:fixed;top:20px;right:20px;background:#222;color:#fff;padding:12px 20px;border-radius:8px;display:none}
+.note{background:#fff3f0;border:1px solid #ffd0c7;border-radius:10px;padding:14px}
+</style></head><body><div class="toast" id="toast"></div>
+<div class="header"><div class="container"><div class="navbar"><div class="logo"><img src="logo2.png" width="155px"></div>
+<nav><ul id="MenuItems"><li><a href="index.html">Home</a></li><li><a href="dashboard.html">Client dashboard</a></li>
+<li><a href="withdraw.html">Withdraw funds</a></li></ul></nav><img src="menue.png" class="menue-icon" onclick="menutoggle()"></div></div></div>
+<div class="wrap"><h1>Trading Phases</h1><p>Real and demo both use phases. Press START before trading.</p>
+<div class="tabs"><div class="tab active" id="tabReal" onclick="showTab('real')">Real Phases</div>
+<div class="tab" id="tabDemo" onclick="showTab('demo')">Demo Phases</div></div>
+<div class="panel" id="panel">Loading...</div></div>
 <script>
-var MenuItems=document.getElementById("MenuItems");
-var menuBtn=document.querySelector(".menue-icon");
-MenuItems.style.maxHeight="0px";
-function menutoggle(){
-  MenuItems.style.maxHeight=MenuItems.style.maxHeight==="0px"?MenuItems.scrollHeight+"px":"0px";
-}
-document.addEventListener("click",function(e){
-  if(!MenuItems.contains(e.target)&&!menuBtn.contains(e.target))MenuItems.style.maxHeight="0px";
+var MenuItems=document.getElementById("MenuItems"),menuBtn=document.querySelector(".menue-icon");MenuItems.style.maxHeight="0px";
+function menutoggle(){MenuItems.style.maxHeight=MenuItems.style.maxHeight==="0px"?MenuItems.scrollHeight+"px":"0px"}
+const PHASES=[["Phase 1",1.5],["Phase 2",2],["Phase 3",3],["Phase 4",6],["Phase 5",10],["Phase 6",14],["Phase 7",18],["Phase 8",20]]
+.map(x=>({name:x[0],m:x[1]}));
+const FEE={500:10,1000:15,2000:20,3000:25,5000:30,7500:35,10000:40,12500:45,15000:50,17500:55,20000:60};
+const money=n=>"$"+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+let user=null,profile={},real=null,realKey=null,demo=null,demoKey=null,tab="real";
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
+function showTab(t){tab=t;tabReal.classList.toggle("active",t==="real");tabDemo.classList.toggle("active",t==="demo");render()}
+firebase.auth().onAuthStateChanged(async u=>{
+ if(!u){location.href="login.html";return}user=u;
+ profile=(await firebase.database().ref("users/"+u.uid).once("value")).val()||{};
+ realKey=await find(u,"uid2","real");demoKey=await find(u,"demoUid2","demo");
+ if(realKey)firebase.database().ref("users/"+realKey).on("value",s=>{const v=s.val();real=v&&v.accountNumber?v:null;render()});
+ if(demoKey)firebase.database().ref("users/"+demoKey).on("value",s=>{const v=s.val();demo=v&&v.accountNumber?v:null;render()});
+ render();
 });
-function showMessage(message,isSuccess=true){
-  const t=document.getElementById("toast");
-  t.textContent=message;
-  t.style.background=isSuccess?"#2e9e4f":"#d32f2f";
-  t.style.display="block";
-  setTimeout(()=>t.style.display="none",3800);
+async function find(u,field,type){
+ let key=profile[field]||null;
+ if(!key&&type==="real")key=(await firebase.database().ref("userInfo/"+u.uid+"/uid2").once("value")).val();
+ if(key){const s=await firebase.database().ref("users/"+key).once("value");
+  if(s.exists()&&s.val().accountNumber)return key;
+  const c={};c[field]=null;await firebase.database().ref("users/"+u.uid).update(c);
+  if(type==="real")await firebase.database().ref("userInfo/"+u.uid+"/uid2").remove();}
+ const all=(await firebase.database().ref("users").once("value")).val()||{};
+ const found=Object.keys(all).find(k=>{const a=all[k];if(!a||!a.accountNumber||a.ownerUid!==u.uid)return false;
+ const t=String(a.accountType||"").toLowerCase();return type==="real"?(t==="real"||t===""):t==="demo"});
+ if(found){const up={};up[field]=found;await firebase.database().ref("users/"+u.uid).update(up);
+ if(type==="real")await firebase.database().ref("userInfo/"+u.uid+"/uid2").set(found);return found}
+ return null;
 }
-function money(n){return "$"+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
-function calculateDaysTaken(startTime){
-  if(!startTime||String(startTime)==="0")return 0;
-  const diff=Date.now()-new Date(startTime).getTime();
-  return Math.max(0,Math.floor(diff/(1000*60*60*24)));
+async function startPhases(type){
+ const a=type==="demo"?demo:real,key=type==="demo"?demoKey:realKey;
+ if(!a||!key)return;
+ if(type==="real"&&a.appFee!=="Paid"){toast("Pay software fee first");location.href="pay.html";return}
+ if(a.startTime&&String(a.startTime)!=="0"){toast("Already started");return}
+ if(!confirm("Start "+type+" phases now?"))return;
+ await firebase.database().ref("users/"+key).update({startTime:Date.now(),days:0});
+ toast(type+" phases started");
 }
-
-// Targets scale from starting balance
-// $500 -> 750, 1000, 1500, 3000, 5000, 7000, 9000, 10000
-const PHASES=[
-  {name:"Phase 1",multiplier:1.5,days:7},
-  {name:"Phase 2",multiplier:2,  days:12},
-  {name:"Phase 3",multiplier:3,  days:17},
-  {name:"Phase 4",multiplier:6,  days:19},
-  {name:"Phase 5",multiplier:10, days:22},
-  {name:"Phase 6",multiplier:14, days:24},
-  {name:"Phase 7",multiplier:18, days:29},
-  {name:"Phase 8",multiplier:20, days:30}
-];
-
-let currentUser=null;
-let userData=null;   // trading account
-let uid2=null;       // trading account key
-
-function startingBalance(){
-  return Number(userData.startingBalance||userData.requestedBalance||500);
+function render(){
+ const type=tab,a=type==="demo"?demo:real,isDemo=type==="demo";
+ if(!a){panel.innerHTML=isDemo?
+  `<div class="empty"><h3>No demo account</h3><p>Create free demo first.</p><button class="btn blue" onclick="location.href='dashboard.html'">Create Demo</button></div>`:
+  `<div class="empty"><h3>No real account</h3><p>Request funds first.</p><button class="btn" onclick="location.href='request_funds.html'">Request Funds</button></div>`;return}
+ const start=Number(a.startingBalance||a.requestedBalance||a.balance||500),bal=Number(a.balance||0);
+ const fee=isDemo?0:Number(a.softwareFeeAmount||FEE[start]||10),status=isDemo?"Free":(a.appFee||"Unpaid");
+ const started=a.startTime&&String(a.startTime)!=="0";
+ const days=started?Math.floor((Date.now()-Number(a.startTime))/86400000):0;
+ const profit=Math.max(0,bal-start);
+ const withdrawable=isDemo?0:Number(a.withdrawableProfit!==undefined?a.withdrawableProfit:profit/2);
+ let idx=PHASES.findIndex(p=>bal<start*p.m);if(idx<0)idx=PHASES.length;
+ let html=`<div class="grid">
+ <div class="detail"><small>TYPE</small><b>${type.toUpperCase()}</b></div>
+ <div class="detail"><small>LOGIN</small><b>${a.accountNumber}</b></div>
+ <div class="detail"><small>SERVER</small><b>${isDemo?"ForexSecretWorld-Demo":"ForexSecretWorld-Live"}</b></div>
+ <div class="detail"><small>ACCOUNT SIZE</small><b>$${start.toLocaleString()}</b></div>
+ <div class="detail"><small>BALANCE</small><b>${money(bal)}</b></div>
+ <div class="detail"><small>LEVERAGE</small><b>1:${a.leverage||100}</b></div>
+ <div class="detail"><small>SOFTWARE FEE</small><b>${isDemo?"$0.00":money(fee)} <span class="badge ${status.toLowerCase()}">${status}</span></b></div>
+ <div class="detail"><small>PHASES</small><b>${started?"Started":"Not started"}</b></div>
+ <div class="detail"><small>DAYS</small><b>${days} / 30</b></div>
+ <div class="detail"><small>CURRENT PHASE</small><b>${idx>=8?"All completed":PHASES[idx].name}</b></div>
+ ${isDemo?`<div class="detail"><small>PROFIT</small><b>${money(profit)}</b></div>`
+ :`<div class="detail"><small>WITHDRAWABLE</small><b>${money(withdrawable)}</b></div>`}</div>
+ <div class="note">${isDemo?"Demo phases for practice. No fee, no withdrawals.":"Real: pay fee, then START. Profit split 50/50."}</div>
+ <div class="actions">
+ ${started?`<button class="btn green" disabled>PHASES STARTED</button>`
+ :`<button class="btn green" onclick="startPhases('${type}')">START ${type.toUpperCase()} PHASES</button>`}
+ ${!isDemo&&status!=="Paid"?`<button class="btn" onclick="location.href='pay.html'">Pay $${fee} Fee</button>`:""}
+ <button class="btn dark" onclick="location.href='dashboard.html'">Dashboard</button>
+ ${!isDemo?`<button class="btn blue" onclick="location.href='withdraw.html'">Withdraw</button>`:""}</div>`;
+ html+=PHASES.map((p,i)=>{
+  const target=start*p.m,done=bal>=target,current=i===idx;
+  const prev=i===0?start:start*PHASES[i-1].m;
+  const prog=done?100:Math.max(0,Math.min(100,(bal-prev)/(target-prev)*100));
+  return `<div class="phase ${done?"done-card":current?"current-card":""}">
+  <div class="top"><h3>${p.name}</h3><span class="badge ${done?"done":current?"current":"locked"}">${done?"Completed":current?"Current":"Locked"}</span></div>
+  <p>Target <b>${money(target)}</b> (${p.m}x) ${done?"reached":"| Remaining <b>"+money(target-bal)+"</b>"}</p>
+  <div class="progress"><div class="bar" style="width:${prog}%"></div></div><p>${prog.toFixed(1)}%</p></div>`;
+ }).join("");
+ panel.innerHTML=html;
 }
-function totalProfit(){
-  const w=Number(userData.withdrawableProfit||0);
-  const c=Number(userData.companyProfit||0);
-  if(userData.totalProfit!==undefined&&Number(userData.totalProfit)!==0){
-    return Number(userData.totalProfit);
-  }
-  return w+c;
-}
-function currentBalance(){
-  const start=startingBalance();
-  const stored=Number(userData.balance||0);
-  const fromProfit=start+totalProfit();
-  // Balance field may be starting balance or live balance depending on app updates
-  return Math.max(stored,fromProfit);
-}
-function phaseTargets(){
-  const start=startingBalance();
-  return PHASES.map(p=>({
-    name:p.name,
-    days:p.days,
-    target:start*p.multiplier,
-    profitNeeded:(start*p.multiplier)-start
-  }));
-}
-
-firebase.auth().onAuthStateChanged(function(user){
-  if(!user){window.location.href="login.html";return}
-  currentUser=user;
-  document.getElementById("startBtn").addEventListener("click",handleStart);
-  document.getElementById("endBtn").addEventListener("click",handleEnd);
-  fetchTradingAccountData();
-});
-
-async function fetchTradingAccountData(){
-  try{
-    const profileSnap=await firebase.database().ref("users/"+currentUser.uid).once("value");
-    const profile=profileSnap.val()||{};
-    uid2=profile.uid2||null;
-
-    if(!uid2){
-      const infoSnap=await firebase.database().ref("userInfo/"+currentUser.uid+"/uid2").once("value");
-      uid2=infoSnap.val();
-    }
-
-    if(uid2){
-      const accSnap=await firebase.database().ref("users/"+uid2).once("value");
-      if(!accSnap.exists()||!accSnap.val().accountNumber){
-        await firebase.database().ref("users/"+currentUser.uid).update({uid2:null,tradingAccount:null});
-        await firebase.database().ref("userInfo/"+currentUser.uid+"/uid2").remove();
-        uid2=null;
-      }
-    }
-
-    if(!uid2){
-      const allSnap=await firebase.database().ref("users").once("value");
-      const all=allSnap.val()||{};
-      const accounts=Object.keys(all)
-        .filter(k=>all[k]&&all[k].accountNumber)
-        .map(k=>({key:k,...all[k]}));
-      const match=accounts.find(a=>a.ownerUid===currentUser.uid)||
-        accounts.find(a=>String(a.email||"").toLowerCase()===
-          String(currentUser.email||"").toLowerCase());
-      if(match){
-        uid2=match.key;
-        await firebase.database().ref("users/"+currentUser.uid).update({uid2:uid2});
-      }
-    }
-
-    if(!uid2){
-      document.getElementById("phaseSubtitle").textContent="No trading account found.";
-      document.getElementById("emptyBox").style.display="block";
-      return;
-    }
-
-    firebase.database().ref("users/"+uid2).on("value",snap=>{
-      userData=snap.val();
-      if(!userData||!userData.accountNumber){
-        document.getElementById("content").style.display="none";
-        document.getElementById("emptyBox").style.display="block";
-        return;
-      }
-      document.getElementById("emptyBox").style.display="none";
-      document.getElementById("content").style.display="block";
-      updateUI();
-    });
-  }catch(err){
-    console.error(err);
-    showMessage("Error loading account: "+err.message,false);
-  }
-}
-
-function updateUI(){
-  if(!userData)return;
-  const start=startingBalance();
-  const balance=currentBalance();
-  const withdrawable=Number(userData.withdrawableProfit||0);
-  const company=Number(userData.companyProfit||0);
-  const total=totalProfit();
-  const days=userData.days||calculateDaysTaken(userData.startTime);
-  const targets=phaseTargets();
-
-  document.getElementById("phaseSubtitle").textContent=
-    "Targets for your $"+start.toLocaleString()+" account";
-  document.getElementById("loginId").textContent=userData.accountNumber;
-  document.getElementById("serverName").textContent=
-    userData.server||(userData.accountType==="real"?"ForexSecretWorld-Live":"ForexSecretWorld-Demo");
-  document.getElementById("accountSize").textContent="$"+start.toLocaleString();
-  document.getElementById("leverage").textContent="1:"+(userData.leverage||100);
-  document.getElementById("feeStatus").textContent=
-    (userData.appFee||"Unpaid")+(userData.softwareFeeAmount?" ($"+userData.softwareFeeAmount+")":"");
-
-  document.getElementById("balanceDisplay").textContent=money(balance);
-  document.getElementById("withdrawableDisplay").textContent=money(withdrawable);
-  document.getElementById("companyDisplay").textContent=money(company);
-  document.getElementById("totalDisplay").textContent=money(total);
-  document.getElementById("daysDisplay").textContent=days;
-
-  const firstNotPassed=targets.findIndex(p=>balance<p.target);
-  document.getElementById("currentPhaseDisplay").textContent=
-    firstNotPassed===-1?"All Passed ✅":targets[firstNotPassed].name;
-
-  const startBtn=document.getElementById("startBtn");
-  const started=userData.startTime&&String(userData.startTime)!=="0";
-  startBtn.textContent=started?"Started ✅":"START";
-  startBtn.disabled=!!started;
-
-  document.getElementById("phasesTableBody").innerHTML=targets.map((p,i)=>{
-    const passed=balance>=p.target;
-    const isCurrent=i===firstNotPassed;
-    const percent=Math.min(100,Math.max(0,(balance/p.target)*100));
-    const status=passed
-      ?'<span class="badge passed">✅ Passed</span>'
-      :isCurrent
-        ?'<span class="badge current">▶ Current</span>'
-        :'<span class="badge locked">🔒 Locked</span>';
-    return `<tr class="${passed?"passed":isCurrent?"current":""}">
-      <td><b>${p.name}</b></td>
-      <td><b>${money(p.target)}</b></td>
-      <td>${money(p.profitNeeded)}</td>
-      <td>${p.days}</td>
-      <td>${percent.toFixed(1)}%
-        <div class="progress"><div style="width:${percent}%"></div></div>
-      </td>
-      <td>${status}</td>
-    </tr>`;
-  }).join("");
-}
-
-async function handleStart(){
-  if(!currentUser||!uid2||!userData){
-    showMessage("Please wait while your account loads.",false);
-    return;
-  }
-  if(userData.startTime&&String(userData.startTime)!=="0"){
-    showMessage("Trading phases already started",false);
-    return;
-  }
-  if(userData.appFee!=="Paid"){
-    showMessage("Please pay the software fee first.",false);
-    setTimeout(()=>window.location.href="pay.html",1000);
-    return;
-  }
-  const now=new Date();
-  const startTime=now.getFullYear()+"-"+
-    String(now.getMonth()+1).padStart(2,"0")+"-"+
-    String(now.getDate()).padStart(2,"0")+" "+
-    String(now.getHours()).padStart(2,"0")+":"+
-    String(now.getMinutes()).padStart(2,"0")+":"+
-    String(now.getSeconds()).padStart(2,"0");
-  try{
-    await firebase.database().ref("users/"+uid2).update({
-      startTime:startTime,
-      startingBalance:startingBalance()
-    });
-    showMessage("Phases activated successfully!");
-  }catch(err){
-    console.error(err);
-    showMessage("Failed to activate phases.",false);
-  }
-}
-
-async function handleEnd(){
-  if(!currentUser||!uid2||!userData){
-    showMessage("Please wait while your account loads.",false);
-    return;
-  }
-  const targets=phaseTargets();
-  const finalTarget=targets[targets.length-1].target;
-  const balance=currentBalance();
-  const withdrawable=Number(userData.withdrawableProfit||0);
-
-  if(balance<finalTarget){
-    showMessage("Last phase not passed yet. Need balance "+money(finalTarget)+
-      ". Current: "+money(balance),false);
-    return;
-  }
-  if(!confirm("End phases? "+money(withdrawable)+" will be added to your main balance."))return;
-
-  const endBtn=document.getElementById("endBtn");
-  endBtn.disabled=true;
-  try{
-    const profileSnap=await firebase.database().ref("users/"+currentUser.uid).once("value");
-    const profile=profileSnap.val()||{};
-    const newMainBalance=Number(profile.mainBalance||0)+withdrawable;
-
-    const updates={};
-    updates["users/"+currentUser.uid+"/mainBalance"]=newMainBalance.toFixed(2);
-    updates["users/"+currentUser.uid+"/uid2"]=null;
-    updates["users/"+currentUser.uid+"/tradingAccount"]=null;
-    updates["userInfo/"+currentUser.uid+"/uid2"]=null;
-    updates["usersRequestingFunds/"+currentUser.uid]=null;
-    updates["users/"+uid2]=null;
-    await firebase.database().ref().update(updates);
-
-    showMessage("Payout successful! "+money(withdrawable)+
-      " added to main balance. You can request new funds.");
-    setTimeout(()=>window.location.href="dashboard.html",2000);
-  }catch(err){
-    console.error(err);
-    showMessage("Error ending phases: "+err.message,false);
-    endBtn.disabled=false;
-  }
-}
-</script>
-</body>
-</html>
+</script></body></html>
