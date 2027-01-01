@@ -1,117 +1,451 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Phases</title><link rel="stylesheet" href="style.css">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forex Secret World - Phases</title>
+<link rel="stylesheet" href="style.css">
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 <script src="firebase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:Poppins,Arial;background:#f4f6fb}.wrap{max-width:1100px;margin:auto;padding:22px 16px 50px}
-.tabs{display:flex;gap:8px;margin-top:20px}.tab{padding:12px 24px;background:#fff;border:1px solid #ffd0c7;border-bottom:0;border-radius:12px 12px 0 0;cursor:pointer;font-weight:700}
-.tab.active{background:#ff523b;color:#fff}.panel{background:#fff;border-radius:0 14px 14px 14px;padding:22px;box-shadow:0 4px 20px #0001}
+body{font-family:Poppins,Arial,sans-serif;background:#f4f6fb;color:#222}
+.wrap{max-width:1100px;margin:auto;padding:22px 16px 50px}
+.wrap h1{margin:0}
+.muted{color:#777}
+.tabs{display:flex;gap:8px;margin-top:20px}
+.tab{padding:12px 24px;background:#fff;border:1px solid #ffd0c7;border-bottom:none;border-radius:12px 12px 0 0;cursor:pointer;font-weight:700}
+.tab.active{background:#ff523b;color:#fff}
+.panel{background:#fff;border-radius:0 14px 14px 14px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
-.detail{background:#f8f9fc;border:1px solid #eee;border-radius:12px;padding:16px}.detail small{color:#888;font-weight:700}
-.detail b{display:block;font-size:19px;margin-top:4px}.btn{background:#ff523b;color:#fff;border:0;padding:13px 24px;border-radius:8px;font-weight:700;cursor:pointer}
-.btn.green{background:#2e9e4f}.btn.blue{background:#1e88e5}.btn.dark{background:#222}.btn:disabled{background:#bbb}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.badge{padding:4px 12px;border-radius:14px;font-size:13px;font-weight:700}
-.paid,.free,.done{background:#e3f6e8;color:#1d7a38}.unpaid{background:#fde5e5;color:#c62828}.current{background:#fff4d6;color:#9a7400}.locked{background:#eee;color:#777}
-.phase{border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:12px}.phase.current-card{border-color:#ff523b}
-.phase.done-card{border-color:#bfe6c9;background:#f6fff8}.top{display:flex;justify-content:space-between;flex-wrap:wrap}
-.progress{height:12px;background:#eee;border-radius:10px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#ff523b,#ff7a59)}
-.empty{text-align:center;padding:36px;color:#888}.toast{position:fixed;top:20px;right:20px;background:#222;color:#fff;padding:12px 20px;border-radius:8px;display:none}
-.note{background:#fff3f0;border:1px solid #ffd0c7;border-radius:10px;padding:14px}
-</style></head><body><div class="toast" id="toast"></div>
-<div class="header"><div class="container"><div class="navbar"><div class="logo"><img src="logo2.png" width="155px"></div>
-<nav><ul id="MenuItems"><li><a href="index.html">Home</a></li><li><a href="dashboard.html">Client dashboard</a></li>
-<li><a href="withdraw.html">Withdraw funds</a></li></ul></nav><img src="menue.png" class="menue-icon" onclick="menutoggle()"></div></div></div>
-<div class="wrap"><h1>Trading Phases</h1><p>Real and demo both use phases. Press START before trading.</p>
-<div class="tabs"><div class="tab active" id="tabReal" onclick="showTab('real')">Real Phases</div>
-<div class="tab" id="tabDemo" onclick="showTab('demo')">Demo Phases</div></div>
-<div class="panel" id="panel">Loading...</div></div>
+.detail{background:#f8f9fc;border:1px solid #eee;border-radius:12px;padding:16px}
+.detail small{color:#888;font-weight:700}
+.detail b{display:block;font-size:19px;margin-top:4px;word-break:break-word}
+.btn{background:#ff523b;color:#fff;border:none;padding:13px 24px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.green{background:#2e9e4f}.btn.blue{background:#1e88e5}.btn.dark{background:#222}
+.btn:disabled{background:#bbb;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.badge{padding:4px 12px;border-radius:14px;font-size:13px;font-weight:700}
+.paid,.free,.done{background:#e3f6e8;color:#1d7a38}
+.unpaid{background:#fde5e5;color:#c62828}
+.current{background:#fff4d6;color:#9a7400}
+.locked{background:#eee;color:#777}
+.phase{border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:12px;background:#fff}
+.phase.done-card{border-color:#bfe6c9;background:#f6fff8}
+.phase.current-card{border-color:#ff523b;box-shadow:0 4px 16px rgba(255,82,59,.14)}
+.phase-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.phase h3{margin:0}
+.phase p{color:#666;margin:8px 0}
+.progress{height:12px;background:#eee;border-radius:10px;overflow:hidden;margin-top:10px}
+.bar{height:100%;background:linear-gradient(90deg,#ff523b,#ff7a59);border-radius:10px}
+.empty{text-align:center;padding:36px 10px;color:#888}
+.toast{position:fixed;top:20px;right:20px;background:#222;color:#fff;padding:12px 20px;border-radius:8px;display:none;z-index:9999}
+.note{background:#fff3f0;border:1px solid #ffd0c7;border-radius:10px;padding:14px;line-height:1.7;color:#555}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="header">
+  <div class="container">
+    <div class="navbar">
+      <div class="logo"><img src="logo2.png" width="155px"></div>
+      <nav>
+        <ul id="MenuItems">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="dashboard.html">Client dashboard</a></li>
+          <li><a href="withdraw.html">Withdraw funds</a></li>
+        </ul>
+      </nav>
+      <img src="menue.png" class="menue-icon" onclick="menutoggle()">
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <h1>Trading Phases</h1>
+  <div class="muted">Real and demo accounts both use phases. Press START before trading.</div>
+
+  <div class="tabs">
+    <div class="tab active" id="tabReal" onclick="showTab('real')">Real Phases</div>
+    <div class="tab" id="tabDemo" onclick="showTab('demo')">Demo Phases</div>
+  </div>
+
+  <div class="panel" id="phasePanel">Loading phases...</div>
+</div>
+
+<div class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="footer-col-1"><img src="logo2.png"></div>
+      <div class="footer-col-2">
+        <p>Our purpose is to make sure that some traders, those who are lucky become successful.</p>
+      </div>
+    </div>
+  </div>
+  <hr>
+  <p class="copyright">Copyright 1988-2025 : Forex secret world</p>
+</div>
+
 <script>
-var MenuItems=document.getElementById("MenuItems"),menuBtn=document.querySelector(".menue-icon");MenuItems.style.maxHeight="0px";
-function menutoggle(){MenuItems.style.maxHeight=MenuItems.style.maxHeight==="0px"?MenuItems.scrollHeight+"px":"0px"}
-const PHASES=[["Phase 1",1.5],["Phase 2",2],["Phase 3",3],["Phase 4",6],["Phase 5",10],["Phase 6",14],["Phase 7",18],["Phase 8",20]]
-.map(x=>({name:x[0],m:x[1]}));
-const FEE={500:10,1000:15,2000:20,3000:25,5000:30,7500:35,10000:40,12500:45,15000:50,17500:55,20000:60};
-const money=n=>"$"+Number(n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-let user=null,profile={},real=null,realKey=null,demo=null,demoKey=null,tab="real";
-function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
-function showTab(t){tab=t;tabReal.classList.toggle("active",t==="real");tabDemo.classList.toggle("active",t==="demo");render()}
-firebase.auth().onAuthStateChanged(async u=>{
- if(!u){location.href="login.html";return}user=u;
- profile=(await firebase.database().ref("users/"+u.uid).once("value")).val()||{};
- realKey=await find(u,"uid2","real");demoKey=await find(u,"demoUid2","demo");
- if(realKey)firebase.database().ref("users/"+realKey).on("value",s=>{const v=s.val();real=v&&v.accountNumber?v:null;render()});
- if(demoKey)firebase.database().ref("users/"+demoKey).on("value",s=>{const v=s.val();demo=v&&v.accountNumber?v:null;render()});
- render();
+var MenuItems = document.getElementById("MenuItems");
+var menuBtn = document.querySelector(".menue-icon");
+MenuItems.style.maxHeight = "0px";
+
+function menutoggle() {
+  MenuItems.style.maxHeight =
+    MenuItems.style.maxHeight === "0px" ? MenuItems.scrollHeight + "px" : "0px";
+}
+document.addEventListener("click", function(e) {
+  if (!MenuItems.contains(e.target) && !menuBtn.contains(e.target)) {
+    MenuItems.style.maxHeight = "0px";
+  }
 });
-async function find(u,field,type){
- let key=profile[field]||null;
- if(!key&&type==="real")key=(await firebase.database().ref("userInfo/"+u.uid+"/uid2").once("value")).val();
- if(key){const s=await firebase.database().ref("users/"+key).once("value");
-  if(s.exists()&&s.val().accountNumber)return key;
-  const c={};c[field]=null;await firebase.database().ref("users/"+u.uid).update(c);
-  if(type==="real")await firebase.database().ref("userInfo/"+u.uid+"/uid2").remove();}
- const all=(await firebase.database().ref("users").once("value")).val()||{};
- const found=Object.keys(all).find(k=>{const a=all[k];if(!a||!a.accountNumber||a.ownerUid!==u.uid)return false;
- const t=String(a.accountType||"").toLowerCase();return type==="real"?(t==="real"||t===""):t==="demo"});
- if(found){const up={};up[field]=found;await firebase.database().ref("users/"+u.uid).update(up);
- if(type==="real")await firebase.database().ref("userInfo/"+u.uid+"/uid2").set(found);return found}
- return null;
+
+function showToast(message) {
+  var toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+  setTimeout(function() { toast.style.display = "none"; }, 3500);
 }
-async function startPhases(type){
- const a=type==="demo"?demo:real,key=type==="demo"?demoKey:realKey;
- if(!a||!key)return;
- if(type==="real"&&a.appFee!=="Paid"){toast("Pay software fee first");location.href="pay.html";return}
- if(a.startTime&&String(a.startTime)!=="0"){toast("Already started");return}
- if(!confirm("Start "+type+" phases now?"))return;
- await firebase.database().ref("users/"+key).update({startTime:Date.now(),days:0});
- toast(type+" phases started");
+
+function money(n) {
+  return "$" + Number(n || 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
 }
-function render(){
- const type=tab,a=type==="demo"?demo:real,isDemo=type==="demo";
- if(!a){panel.innerHTML=isDemo?
-  `<div class="empty"><h3>No demo account</h3><p>Create free demo first.</p><button class="btn blue" onclick="location.href='dashboard.html'">Create Demo</button></div>`:
-  `<div class="empty"><h3>No real account</h3><p>Request funds first.</p><button class="btn" onclick="location.href='request_funds.html'">Request Funds</button></div>`;return}
- const start=Number(a.startingBalance||a.requestedBalance||a.balance||500),bal=Number(a.balance||0);
- const fee=isDemo?0:Number(a.softwareFeeAmount||FEE[start]||10),status=isDemo?"Free":(a.appFee||"Unpaid");
- const started=a.startTime&&String(a.startTime)!=="0";
- const days=started?Math.floor((Date.now()-Number(a.startTime))/86400000):0;
- const profit=Math.max(0,bal-start);
- const withdrawable=isDemo?0:Number(a.withdrawableProfit!==undefined?a.withdrawableProfit:profit/2);
- let idx=PHASES.findIndex(p=>bal<start*p.m);if(idx<0)idx=PHASES.length;
- let html=`<div class="grid">
- <div class="detail"><small>TYPE</small><b>${type.toUpperCase()}</b></div>
- <div class="detail"><small>LOGIN</small><b>${a.accountNumber}</b></div>
- <div class="detail"><small>SERVER</small><b>${isDemo?"ForexSecretWorld-Demo":"ForexSecretWorld-Live"}</b></div>
- <div class="detail"><small>ACCOUNT SIZE</small><b>$${start.toLocaleString()}</b></div>
- <div class="detail"><small>BALANCE</small><b>${money(bal)}</b></div>
- <div class="detail"><small>LEVERAGE</small><b>1:${a.leverage||100}</b></div>
- <div class="detail"><small>SOFTWARE FEE</small><b>${isDemo?"$0.00":money(fee)} <span class="badge ${status.toLowerCase()}">${status}</span></b></div>
- <div class="detail"><small>PHASES</small><b>${started?"Started":"Not started"}</b></div>
- <div class="detail"><small>DAYS</small><b>${days} / 30</b></div>
- <div class="detail"><small>CURRENT PHASE</small><b>${idx>=8?"All completed":PHASES[idx].name}</b></div>
- ${isDemo?`<div class="detail"><small>PROFIT</small><b>${money(profit)}</b></div>`
- :`<div class="detail"><small>WITHDRAWABLE</small><b>${money(withdrawable)}</b></div>`}</div>
- <div class="note">${isDemo?"Demo phases for practice. No fee, no withdrawals.":"Real: pay fee, then START. Profit split 50/50."}</div>
- <div class="actions">
- ${started?`<button class="btn green" disabled>PHASES STARTED</button>`
- :`<button class="btn green" onclick="startPhases('${type}')">START ${type.toUpperCase()} PHASES</button>`}
- ${!isDemo&&status!=="Paid"?`<button class="btn" onclick="location.href='pay.html'">Pay $${fee} Fee</button>`:""}
- <button class="btn dark" onclick="location.href='dashboard.html'">Dashboard</button>
- ${!isDemo?`<button class="btn blue" onclick="location.href='withdraw.html'">Withdraw</button>`:""}</div>`;
- html+=PHASES.map((p,i)=>{
-  const target=start*p.m,done=bal>=target,current=i===idx;
-  const prev=i===0?start:start*PHASES[i-1].m;
-  const prog=done?100:Math.max(0,Math.min(100,(bal-prev)/(target-prev)*100));
-  return `<div class="phase ${done?"done-card":current?"current-card":""}">
-  <div class="top"><h3>${p.name}</h3><span class="badge ${done?"done":current?"current":"locked"}">${done?"Completed":current?"Current":"Locked"}</span></div>
-  <p>Target <b>${money(target)}</b> (${p.m}x) ${done?"reached":"| Remaining <b>"+money(target-bal)+"</b>"}</p>
-  <div class="progress"><div class="bar" style="width:${prog}%"></div></div><p>${prog.toFixed(1)}%</p></div>`;
- }).join("");
- panel.innerHTML=html;
+
+var PHASES = [
+  { name: "Phase 1", multiplier: 1.5 },
+  { name: "Phase 2", multiplier: 2 },
+  { name: "Phase 3", multiplier: 3 },
+  { name: "Phase 4", multiplier: 6 },
+  { name: "Phase 5", multiplier: 10 },
+  { name: "Phase 6", multiplier: 14 },
+  { name: "Phase 7", multiplier: 18 },
+  { name: "Phase 8", multiplier: 20 }
+];
+
+var FEE = {
+  500:10, 1000:15, 2000:20, 3000:25, 5000:30, 7500:35,
+  10000:40, 12500:45, 15000:50, 17500:55, 20000:60
+};
+
+var currentUser = null;
+var profile = {};
+var realAccount = null;
+var realUid2 = null;
+var demoAccount = null;
+var demoUid2 = null;
+var activeTab = "real";
+var starting = false;
+
+function showTab(tab) {
+  activeTab = tab;
+  document.getElementById("tabReal").classList.toggle("active", tab === "real");
+  document.getElementById("tabDemo").classList.toggle("active", tab === "demo");
+  renderPhases();
 }
-</script></body></html>
+
+firebase.auth().onAuthStateChanged(function(user) {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+  currentUser = user;
+  loadAccounts(user);
+});
+
+function findAccount(user, field, type) {
+  return firebase.database().ref("users/" + user.uid).once("value")
+  .then(function(profileSnap) {
+    profile = profileSnap.val() || {};
+    var key = profile[field] || null;
+
+    if (!key && type === "real") {
+      return firebase.database().ref("userInfo/" + user.uid + "/uid2")
+        .once("value")
+        .then(function(snap) { return snap.val(); });
+    }
+    return key;
+  })
+  .then(function(key) {
+    if (!key) return null;
+
+    return firebase.database().ref("users/" + key).once("value")
+    .then(function(snap) {
+      var account = snap.val();
+      if (account && account.accountNumber) return key;
+
+      var clean = {};
+      clean[field] = null;
+
+      return firebase.database().ref("users/" + user.uid).update(clean)
+      .then(function() {
+        if (type === "real") {
+          return firebase.database().ref("userInfo/" + user.uid + "/uid2").remove();
+        }
+      })
+      .then(function() { return null; });
+    });
+  })
+  .then(function(key) {
+    if (key) return key;
+
+    return firebase.database().ref("users").once("value")
+    .then(function(snap) {
+      var all = snap.val() || {};
+      var found = null;
+
+      Object.keys(all).forEach(function(k) {
+        if (found) return;
+        var account = all[k];
+        if (!account || !account.accountNumber || account.ownerUid !== user.uid) return;
+
+        var accountType = String(account.accountType || "").toLowerCase();
+        if (type === "real" && (accountType === "real" || accountType === "")) found = k;
+        if (type === "demo" && accountType === "demo") found = k;
+      });
+
+      if (!found) return null;
+
+      var update = {};
+      update[field] = found;
+
+      return firebase.database().ref("users/" + user.uid).update(update)
+      .then(function() {
+        if (type === "real") {
+          return firebase.database().ref("userInfo/" + user.uid + "/uid2").set(found);
+        }
+      })
+      .then(function() { return found; });
+    });
+  });
+}
+
+function loadAccounts(user) {
+  findAccount(user, "uid2", "real")
+  .then(function(key) {
+    realUid2 = key;
+    if (realUid2) {
+      firebase.database().ref("users/" + realUid2).on("value", function(snap) {
+        var value = snap.val();
+        realAccount = value && value.accountNumber ? value : null;
+        renderPhases();
+      });
+    }
+    return findAccount(user, "demoUid2", "demo");
+  })
+  .then(function(key) {
+    demoUid2 = key;
+    if (demoUid2) {
+      firebase.database().ref("users/" + demoUid2).on("value", function(snap) {
+        var value = snap.val();
+        demoAccount = value && value.accountNumber ? value : null;
+        renderPhases();
+      });
+    }
+    renderPhases();
+  })
+  .catch(function(err) {
+    console.error(err);
+    document.getElementById("phasePanel").innerHTML =
+      "<div class='empty'><h3>Phases error</h3><p>" + err.message + "</p></div>";
+  });
+}
+
+function startOf(account) {
+  return Number(account.startingBalance || account.requestedBalance || account.balance || 500);
+}
+
+function daysUsed(account) {
+  if (!account.startTime || String(account.startTime) === "0") return 0;
+  return Math.floor((Date.now() - Number(account.startTime)) / 86400000);
+}
+
+function currentPhaseIndex(balance, start) {
+  for (var i = 0; i < PHASES.length; i++) {
+    if (balance < start * PHASES[i].multiplier) return i;
+  }
+  return PHASES.length;
+}
+
+function startPhases(type) {
+  if (starting) return;
+
+  var account = type === "demo" ? demoAccount : realAccount;
+  var uid2 = type === "demo" ? demoUid2 : realUid2;
+
+  if (!account || !uid2) {
+    showToast("Account not found");
+    return;
+  }
+
+  if (type === "real" && account.appFee !== "Paid") {
+    showToast("Pay software fee before starting real phases");
+    window.location.href = "pay.html";
+    return;
+  }
+
+  if (account.startTime && String(account.startTime) !== "0") {
+    showToast("Phases already started");
+    return;
+  }
+
+  if (!confirm("Start " + type + " phases now?\n\nTrading time will start counting.")) {
+    return;
+  }
+
+  starting = true;
+
+  firebase.database().ref("users/" + uid2).update({
+    startTime: Date.now(),
+    days: 0
+  })
+  .then(function() {
+    showToast(type === "demo"
+      ? "Demo phases started. You can trade demo now."
+      : "Real phases started. You can trade now.");
+  })
+  .catch(function(err) {
+    console.error(err);
+    showToast("Failed to start phases: " + err.message);
+  })
+  .then(function() {
+    starting = false;
+  });
+}
+
+function renderPhases() {
+  var panel = document.getElementById("phasePanel");
+  var type = activeTab;
+  var account = type === "demo" ? demoAccount : realAccount;
+  var isDemo = type === "demo";
+
+  if (!account) {
+    if (isDemo) {
+      panel.innerHTML =
+        '<div class="empty">' +
+          '<h3>No demo account yet</h3>' +
+          '<p>Create a free demo account first, then come back to start demo phases.</p>' +
+          '<button class="btn blue" onclick="window.location.href=\'dashboard.html\'">Create Demo Account</button>' +
+        '</div>';
+    } else {
+      panel.innerHTML =
+        '<div class="empty">' +
+          '<h3>No real account yet</h3>' +
+          '<p>Request funds and wait for admin approval first.</p>' +
+          '<button class="btn" onclick="window.location.href=\'request_funds.html\'">Request Funds</button>' +
+        '</div>';
+    }
+    return;
+  }
+
+  var start = startOf(account);
+  var balance = Number(account.balance || 0);
+  var fee = isDemo ? 0 : Number(account.softwareFeeAmount || FEE[start] || 10);
+  var feeStatus = isDemo ? "Free" : (account.appFee || "Unpaid");
+  var server = isDemo ? "ForexSecretWorld-Demo" : "ForexSecretWorld-Live";
+  var started = account.startTime && String(account.startTime) !== "0";
+  var days = daysUsed(account);
+  var daysLeft = Math.max(0, 30 - days);
+  var profit = Math.max(0, balance - start);
+  var withdrawable = isDemo ? 0 : Number(
+    account.withdrawableProfit !== undefined
+      ? account.withdrawableProfit
+      : profit / 2
+  );
+  var phaseIndex = currentPhaseIndex(balance, start);
+  var allDone = phaseIndex >= PHASES.length;
+
+  var html = '';
+
+  html += '<div class="grid">';
+  html += '<div class="detail"><small>ACCOUNT TYPE</small><b>' + type.toUpperCase() + '</b></div>';
+  html += '<div class="detail"><small>LOGIN ID</small><b>' + account.accountNumber + '</b></div>';
+  html += '<div class="detail"><small>SERVER</small><b>' + server + '</b></div>';
+  html += '<div class="detail"><small>ACCOUNT SIZE</small><b>$' + start.toLocaleString() + '</b></div>';
+  html += '<div class="detail"><small>BALANCE</small><b>' + money(balance) + '</b></div>';
+  html += '<div class="detail"><small>LEVERAGE</small><b>1:' + (account.leverage || 100) + '</b></div>';
+  html += '<div class="detail"><small>SOFTWARE FEE</small><b>' +
+            (isDemo ? "$0.00" : money(fee)) +
+            ' <span class="badge ' + feeStatus.toLowerCase() + '">' + feeStatus + '</span></b></div>';
+  html += '<div class="detail"><small>PHASE STATUS</small><b>' +
+            (started ? "Started" : "Not started") + '</b></div>';
+  html += '<div class="detail"><small>DAYS USED</small><b>' + days + ' / 30</b></div>';
+  html += '<div class="detail"><small>DAYS LEFT</small><b>' + (started ? daysLeft : 30) + '</b></div>';
+  html += '<div class="detail"><small>CURRENT PHASE</small><b>' +
+            (allDone ? "All phases completed" : PHASES[phaseIndex].name) + '</b></div>';
+
+  if (isDemo) {
+    html += '<div class="detail"><small>PROFIT</small><b>' + money(profit) + '</b></div>';
+  } else {
+    html += '<div class="detail"><small>WITHDRAWABLE PROFIT</small><b>' +
+              money(withdrawable) + '</b></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="note">' +
+    (isDemo
+      ? 'Demo phases work like real phases for practice. No software fee and no withdrawals on demo.'
+      : 'Real phases: pay software fee first, then press START. Profit split is 50/50.') +
+  '</div>';
+
+  html += '<div class="actions">';
+  if (!started) {
+    html += '<button class="btn green" onclick="startPhases(\'' + type + '\')">' +
+              'START ' + type.toUpperCase() + ' PHASES</button>';
+  } else {
+    html += '<button class="btn green" disabled>PHASES STARTED</button>';
+  }
+
+  if (!isDemo && feeStatus !== "Paid") {
+    html += '<button class="btn" onclick="window.location.href=\'pay.html\'">' +
+              'Pay $' + fee + ' Software Fee</button>';
+  }
+
+  html += '<button class="btn dark" onclick="window.location.href=\'dashboard.html\'">Back to Dashboard</button>';
+
+  if (!isDemo) {
+    html += '<button class="btn blue" onclick="window.location.href=\'withdraw.html\'">Withdraw Funds</button>';
+  }
+  html += '</div>';
+
+  PHASES.forEach(function(phase, i) {
+    var target = start * phase.multiplier;
+    var done = balance >= target;
+    var current = i === phaseIndex;
+    var previousTarget = i === 0 ? start : start * PHASES[i - 1].multiplier;
+    var progress = done ? 100 : Math.max(0, Math.min(100,
+      ((balance - previousTarget) / (target - previousTarget)) * 100
+    ));
+    var remaining = Math.max(0, target - balance);
+
+    html += '<div class="phase ' + (done ? "done-card" : current ? "current-card" : "") + '">';
+    html += '<div class="phase-top">';
+    html += '<h3>' + phase.name + '</h3>';
+    html += '<span class="badge ' + (done ? "done" : current ? "current" : "locked") + '">' +
+              (done ? "Completed" : current ? "Current" : "Locked") +
+            '</span>';
+    html += '</div>';
+    html += '<p>Target balance: <b>' + money(target) + '</b> (' +
+              phase.multiplier + 'x account size)<br>' +
+              (done
+                ? 'Target reached.'
+                : 'Remaining profit needed: <b>' + money(remaining) + '</b>') +
+            '</p>';
+    html += '<div class="progress"><div class="bar" style="width:' + progress + '%"></div></div>';
+    html += '<p>' + progress.toFixed(1) + '% complete</p>';
+    html += '</div>';
+  });
+
+  panel.innerHTML = html;
+}
+</script>
+</body>
+</html>
